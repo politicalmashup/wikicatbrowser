@@ -2,271 +2,126 @@
 <html lang="en">
   <head>
     <meta charset="utf-8">
-
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ExPoSe</title>
 
-    <style>
-	
-	.node, .clickable {
-  		cursor: pointer;
-	}
-	.node {
-		cursor: pointer;
-	}
-	.node circle {
-	  fill: #fff;
-	  stroke: steelblue;
-	  stroke-width: 3px;
-	}
-	.node text {
-	  font: 12px sans-serif;
-	}
-	.link {
-	  fill: none;
-	  stroke: #ccc;
-	  stroke-width: 2px;
-	}
-	
-    </style>
-
+<!-- javascript-->
 <!-- load the d3.js library -->	
 <script src="http://d3js.org/d3.v3.min.js"></script>
 
-<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+<!-- jQuery library -->
 <script src="//code.jquery.com/jquery-1.10.2.js"></script>
 <script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
-	
-<script>
-/*var treeData = [
-  {
-    "name": "Top Level",
-    "parent": "null",
-    "value": 10,
-    "type": "black",
-    "level": "red",
-    "children": [
-      {
-        "name": "Level 2: A",
-        "parent": "Top Level",
-        "value": 15,
-        "type": "grey",
-        "level": "red",
-        "children": [
-          {
-            "name": "Son of A",
-            "parent": "Level 2: A",
-            "value": 5,
-            "type": "steelblue",
-            "level": "orange"
-          },
-          {
-            "name": "Daughter of A",
-            "parent": "Level 2: A",
-            "value": 8,
-            "type": "steelblue",
-            "level": "red"
-          }
-        ]
-      },
-      {
-        "name": "Level 2: B",
-        "parent": "Top Level",
-        "value": 10,
-        "type": "grey",
-        "level": "green"
-      }
-    ]
-  }
-];*/
 
-$(document).ready(function(){
-	var treeData;
-	// ************** Generate the tree diagram	 *****************
-	var margin = {top: 20, right: 120, bottom: 20, left: 120},
-		width = 1000 - margin.right - margin.left,
-		height = 500 - margin.top - margin.bottom;
-		
-	var i = 0,
-		duration = 750,
-		root;
-	var tree = d3.layout.tree()
-		.size([height, width]);
-	var diagonal = d3.svg.diagonal()
-		.projection(function(d) { return [d.y, d.x]; });
-	var svg = d3.select("#container").append("svg")
-		.attr("width", 10*width + margin.right + margin.left)
-		.attr("height", 3*height + margin.top + margin.bottom)
-	  .append("g")
-		.attr("transform", "translate(" + margin.left + "," + margin.top + ")");
+<!-- own code for loading the info from json file-->
+<script type="text/javascript" src="demo.js"></script>
 
-	d3.json("flare.json", function(error, json) {
-	  if (error) return console.warn(error);
-	  treeData = json;
-	  root = treeData[0];
-	  root.x0 = height / 2;
-	  root.y0 = 0;
+<!-- stuff needed for collapsible/toggle-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
 
-	  function collapse(d) {
-		if (d.children) {
-		  d.all_children = d.children;
-		  d._children = d.children;
-		  d._children.forEach(collapse);
-		  d.children = null;
-		  d.hidden = true;
-		}
-	  }
+<!-- CSS -->
+<!-- Bootstrap core CSS -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap-theme.min.css">
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
 
+<!-- style info, UI elements-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
 
-	  root.all_children = root.children;
-	  root.children.forEach(collapse);
-	  root.children.forEach(function(d) { d.hidden = false; });
-	  root.hidden = false;
-	  update(root);
-	});
-	d3.select(self.frameElement).style("height", "500px");
+<!-- sidebar style-->
+<link href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css" rel="stylesheet">
 
-	function update(source) {
-	  // Compute the new tree layout.
-	  var nodes = tree.nodes(root).reverse(),
-		  links = tree.links(nodes);
-	  // Normalize for fixed-depth.
-	  nodes.forEach(function(d) { d.y = d.depth * 180; });
-	  // Update the nodes…
+<!-- Custom styles for the footer -->
+<link href="footer.css" rel="stylesheet">
 
+<!-- custom style -->
+<link rel="stylesheet" href="demo_layout.css" type="text/css" />
+</head>
 
+<body>
+  <div id="wrap"><!-- wrap all page content into this, needed for footer to work -->
+	  
+<nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+  <div class="container-fluid">
+    <!-- Brand and toggle get grouped for better mobile display -->
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="#">ExPoSe</a>
+    </div>
 
-	  var node = svg.selectAll("g.node")
-		  .data(nodes, function(d) { return d.id || (d.id = ++i); });
-	  // Enter any new nodes at the parent's previous position.
-	  var nodeEnter = node.enter().append("g")
-		  .attr("class", "node")
-		  .attr("transform", function(d) { return "translate(" + source.y0 + "," + source.x0 + ")"; })
-		  .on("click", click);
-	  nodeEnter.append("circle")
-			.attr("r", function(d) { return d.value; })
-			.style("stroke", function(d) { return d.type; })
-			.style("fill", function(d) { return d.level; });
-		  //.attr("r", 1e-6)
-		  //.style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; });
-	  //nodeEnter.append("text")
-		//  .attr("x", function(d) { return d.children || d._children ? (d.value + 4) * -1 : d.value + 4 })
-		//  .attr("dy", ".35em")
-		//  .attr("text-anchor", function(d) { return d.children || d._children ? "end" : "start"; })
-		//  .text(function(d) { return d.name; })
-		//  .style("fill-opacity", 1e-6);
-		  //.attr("class", "hyper").on("click", clack);;
-	  // Transition nodes to their new position.
-	  nodeEnter.append("a")
-		.attr("xlink:href", function(d) { return ; }).on("click", clack)
-		.append("text")
-		.attr("class", "clickable")
-		.attr("y", 16)
-		.attr("x", function (d) { return d.children || d._children ? -10 : 10; })
-		.attr("text-anchor", function(d) { return d.children || d._children ? "end" : "start"; })
-		.text(function(d) { return d.name; })
-	  var nodeUpdate = node.transition()
-		  .duration(duration)
-		  .attr("transform", function(d) { return "translate(" + d.y + "," + d.x + ")"; });
-	  nodeUpdate.select("circle")
-			.attr("r", function(d) { return d.value; })
-			.style("stroke", function(d) { return d.type; })
-			.style("fill", function(d) { return d.level; });
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+	  <p class="nav navbar-text">Enter custom search term: </p> 
+			<form class="navbar-form navbar-left" role="search">
+                <div class="input-group">
+                    <input id="searchBox" type="text" class="form-control" placeholder="World peace" />
+                    <span class="input-group-btn">
+                        <button class="btn btn-info" type="button">
+                            <i class="glyphicon glyphicon-search"></i>
+                        </button>
+                    </span>
+                </div>
+			</form>	  
+	  
+      <ul class="nav navbar-nav navbar-right">
+        <li><a href="#">Link</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">Dropdown <b class="caret"></b></a>
+          <ul class="dropdown-menu">
+            <li><a href="#">Help</a></li>
+            <li><a href="#">About</a></li>
+            <!--<li class="divider"></li>
+            <li><a href="#">Separated link</a></li>-->
+          </ul>
+        </li>
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </div><!-- /.container-fluid -->
+</nav>
 
-		  //.attr("r", 10)
-		  //.style("fill", function(d) { return d.level; });
-		  //.style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; });
-	  nodeUpdate.select("text")
-		  .style("fill-opacity", 1);
-		//.text(function(d) {alert(d.name); })
-	  // Transition exiting nodes to the parent's new position.
-	  var nodeExit = node.exit().transition()
-		  .duration(duration)
-		  .attr("transform", function(d) { return "translate(" + source.y + "," + source.x + ")"; })
-		  .remove();
-	  nodeExit.select("circle")
-		  .attr("r", 1e-6);
-	  nodeExit.select("text")
-		  .style("fill-opacity", 1e-6);
-	  // Update the links…
-	  var link = svg.selectAll("path.link")
-		  .data(links, function(d) { return d.target.id; });
-	  // Enter any new links at the parent's previous position.
-	  link.enter().insert("path", "g")
-		  .attr("class", "link")
-		  .attr("d", function(d) {
-			var o = {x: source.x0, y: source.y0};
-			return diagonal({source: o, target: o});
-		  });
-	  // Transition links to their new position.
-	  link.transition()
-		  .duration(duration)
-		  .attr("d", diagonal);
-	  // Transition exiting nodes to the parent's new position.
-	  link.exit().transition()
-		  .duration(duration)
-		  .attr("d", function(d) {
-			var o = {x: source.x, y: source.y};
-			return diagonal({source: o, target: o});
-		  })
-		  .remove();
-	  // Stash the old positions for transition.
-	  nodes.forEach(function(d) {
-		d.x0 = d.x;
-		d.y0 = d.y;
-	  });
-	}
-	// Toggle children on click.
-	function click(d) {
-	  if (d.children) {
-		d._children = d.children;
-		d.children = null;
-		if (d._children) {
-			d._children.forEach(function(n) { n.hidden = true; });
-		
-			if (d.parent) {
-				d.parent.children = d.parent.all_children;
-				d.parent.children.forEach(function(n) {
-					n.hidden = false;
-				});
-			}
-		}
-	  } else {
-		d.children = d._children;
-		d._children = null;
-		if (d.children) {
-			d.children.forEach(function(n) { n.hidden = false; });
-		
-			if (d.parent) {
-				d.parent.children = [d,];
-				d.parent.children.filter(function(n) { return n !== d; }).forEach(function(n) {
-					n.hidden = true;
-				});
-			}
-		}
-	  }
-	  update(d);
-	}
+<div class="container treeContainer" id="treeContainer">
+</div>
 
-	function clack(d) {
-		var modal = $("#dialog");
-		var modalContent = $("#dialog-content");
-		modal.dialog( "option", "title", d.name );
-		modalContent.html(d.text);
-		modal.dialog('open');
-	}
-	
-	$("#dialog").dialog({
-		autoOpen: false,
-		width: 700
-	});
-});
-</script>
-  </head>
+	<div class=RightSidebar">
+	<div class="row">
+	<div class="col-xs-8 col-md-8"></div>
+	<div class="col-xs-4 col-md-4 sidebar">
+    <div class="mini-submenu pull-right">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+    </div>
 
-  <body>
-  	<div id="container"></div>
-	<div id="dialog" title="Results">
-	  <div id="dialog-content"></div>
+    <div class="list-group">
+       <span href="#" class="list-group-item active">
+			Terms in Parliament Speeches 
+		<span class="pull-right" id="slide-submenu">
+                <i class="fa fa-times"></i>
+		</span>
+       </span>
+		<!-- figure out some nice way to display the list items -> panel/list
+		list-group-item
+		or: both panel-group and list-group-item
+			-->
+		<ul class="panel-group" id="ResultsAccordion" style="list-style-type:none">
+        </ul>
+    </div>        
 	</div>
+	</div>
+	</div>	  
+</div> <!-- end of wrap-->
+
+	<hr>
+	  <footer>
+		<div class="container">
+        <p>&copy; 2016 ExPoSe</p>
+		</div>
+      </footer>
   </body>
 </html>

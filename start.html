@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ExPoSe</title>
+
+<!-- load the d3.js library -->	
+<script src="http://d3js.org/d3.v3.min.js"></script>
+
+<!-- jQuery style info, UI elements-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+<script src="//code.jquery.com/jquery-1.10.2.js"></script>
+<script src="//code.jquery.com/ui/1.11.4/jquery-ui.js"></script>
+
+<!-- stuff needed for collapsible/toggle-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+
+<!-- Bootstrap core CSS -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap-theme.min.css">
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+
+<!-- Bootstrap datepicker CSS and js, source: http://bootstrap-datepicker.readthedocs.io/en/latest/options.html#quick-reference/-->
+<link rel="stylesheet" href="bootstrap-datepicker/dist/css/bootstrap-datepicker.standalone.min.css">
+<script src="bootstrap-datepicker/dist/js/bootstrap-datepicker.js"></script>
+
+<!-- Custom styles for the footer -->
+<link href="footer.css" rel="stylesheet">
+
+<!-- own code -->
+<script src="start.js"></script>
+ </head>
+
+  <body>
+	<div id="wrap">
+	<div class=container-fluid">
+	  <nav class="navbar navbar-inverse navbar-static-top">
+      <div class="container">
+        <div class="navbar-header">
+          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
+            <span class="sr-only">Toggle navigation</span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+            <span class="icon-bar"></span>
+          </button>
+          <a class="navbar-brand" href="#">ExPoSe</a>
+        </div>
+    </nav>
+	<div class="row">
+        <div class="col-xs-11 col-xs-offset-1 col-md-11 col-md-offset-1">
+		<h4>Enter a timespan in which you want to query the data</h4>
+		<div class="inline-block">
+		
+		<form class="form-inline">
+		<div class="form-group row">
+		<div class="col-md-5 col-xs-5">
+			 <label for="startPicker">Start year: </label>
+			<div class="input-group date" id="startPicker" name="startPicker">
+				<input type="text" class="form-control" name="startDate"></input>
+				<span class="input-group-addon">
+					<i class="glyphicon glyphicon-th"></i>
+				</span>
+			</div>
+		</div>
+		<div class="col-md-5 col-xs-5">
+				<label for="endPicker"> End year: </label>
+			<div class="input-group date" id="endPicker" name="endPicker">
+				<input type="text" class="form-control" name="endDate"></input>
+				<span class="input-group-addon">
+					<i class="glyphicon glyphicon-th"></i>
+				</span>
+			</div>
+		</div>
+		</form>
+		
+		<div class="input-group col-xs-5 col-md-5">
+		<form class="form-inline">
+
+			</form>
+		</div>
+		</div>
+		</div>
+			<!-- POV search box -->
+				<form class="form-inline" role="search" id="search-input">
+				<h4>Enter a point of view from which you want to explore the data</h4>
+					<div class="input-group col-xs-6 col-md-6">
+						<input type="text" class="form-control" placeholder="World peace">
+						<span class="input-group-btn">
+							<button type="submit" class="btn btn-info active">
+								<span class="glyphicon glyphicon-search">
+								</span>
+							</button>
+						</span>
+					</div>
+				</form>
+		</div>
+
+		</div>
+	</div><!-- end of row, is needed that footer has line before it-->
+	</div><!-- end of container-->
+	</div><!-- end of wrap (needed so that footer is sticky on bottom)-->
+	<div class="container-fluid">
+	<hr>
+	  <footer>
+	  <div class="container">
+        <p>&copy; 2016 ExPoSe</p>
+      </footer>
+	  </div>
+	 </div>
+  </body>
+</html>
