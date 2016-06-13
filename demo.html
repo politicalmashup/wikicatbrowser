@@ -43,7 +43,7 @@
   <div id="wrap"><!-- wrap all page content into this, needed for footer to work -->
 	  
 <nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
-  <div class="container-fluid">
+  <div class="container">
     <!-- Brand and toggle get grouped for better mobile display -->
     <div class="navbar-header">
       <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
@@ -69,7 +69,8 @@
                 </div>
 			</form>	  
 	  
-      <ul class="nav navbar-nav navbar-right">
+      
+	  <ul class="nav navbar-nav navbar-right">
         <li><a href="#">Link</a></li>
         <li class="dropdown">
           <a href="#" class="dropdown-toggle" data-toggle="dropdown">Dropdown <b class="caret"></b></a>
@@ -89,6 +90,7 @@
 </div>
 
 	<div class=RightSidebar">
+	<div class="container">
 	<div class="row">
 	<div class="col-xs-8 col-md-8"></div>
 	<div class="col-xs-4 col-md-4 sidebar">
@@ -98,7 +100,7 @@
         <span class="icon-bar"></span>
     </div>
 
-    <div class="list-group">
+    <div class="list-group" id="ResultsAccordion">
        <span href="#" class="list-group-item active">
 			Terms in Parliament Speeches 
 		<span class="pull-right" id="slide-submenu">
@@ -109,9 +111,11 @@
 		list-group-item
 		or: both panel-group and list-group-item
 			-->
-		<ul class="panel-group" id="ResultsAccordion" style="list-style-type:none">
-        </ul>
+		<!--<ul class="panel-group" id="ResultsAccordion" style="list-style-type:none">
+        </ul>-->
+		
     </div>        
+	</div>
 	</div>
 	</div>
 	</div>	  

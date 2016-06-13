@@ -432,9 +432,11 @@ function toggle(d) {
 		function clack(d) {
 		// remove the old terms (all childs of the accordion)
 		var accordion = $("#ResultsAccordion")[0];
-		while (accordion.firstChild) {
+		$('.list-group list-group-item').remove();
+		/*while (accordion.firstChild) {
+			if accordion.firstCh
 			accordion.removeChild(accordion.firstChild);
-		}
+		}*/
 
 		// fill with the new terms
 		var id = 0;

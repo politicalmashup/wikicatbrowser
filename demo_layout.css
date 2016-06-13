@@ -3,6 +3,7 @@
 
 body {
   padding-top: 55px; /* add padding for fixed navbar to not overlap with content */
+  width: auto;
 }
 /*
 own styles for the demo
