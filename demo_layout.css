@@ -5,6 +5,7 @@ body {
   padding-top: 55px; /* add padding for fixed navbar to not overlap with content */
   width: auto;
 }
+
 /*
 own styles for the demo
 */
@@ -41,7 +42,10 @@ own styles for the demo
 .treeContainer {
 	position: absolute;
     z-index: 1;
-	overflow-x: scroll !important;
+	/*overflow-x: scroll !important;*/
+	padding: 0;
+    overflow-x: auto;
+    width: 100%;
 }
 
 .container_row {}
@@ -150,6 +154,12 @@ path.link {
   padding: 0 8px;
   border-radius: 4px;
   cursor: pointer;
+}
+
+/* remove padding from col class*/
+.no-gutter > [class*='col-'] {
+    padding-right:0;
+    padding-left:0;
 }
 
 
