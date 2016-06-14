@@ -41,7 +41,10 @@ own styles for the demo
 .treeContainer {
 	position: absolute;
     z-index: 1;
-	overflow-x: scroll !important;
+	/*overflow-x: scroll !important;*/
+	padding: 0;
+    overflow-x: auto;
+    width: 100%;
 
 }
 
