@@ -10,13 +10,9 @@ body {
 /* Wrapper for page content to push down footer */
 #wrap {
   min-height: 100%;
-  /*height: auto;*/
-  // put fixed height of tree here
-  height: 750px;
-  
+  height: auto;
   /* Negative indent footer by its height */
- /*margin: 0 auto -60px;*/
- margin: 0 750 -60px;
+ margin: 0 auto -60px;
   /* Pad bottom by footer height */
  padding: 0 0 60px;
 }

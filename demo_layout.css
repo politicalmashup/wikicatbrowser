@@ -39,16 +39,14 @@ own styles for the demo
 
  /* don't override container class, otherwise get problem with footer that is in container*/ 
 .treeContainer {
-	position: absolute;
+	/*position: absolute;
     z-index: 1;
-	/*overflow-x: scroll !important;*/
+	overflow-x: scroll !important;
 	padding: 0;
-    overflow-x: auto;
-    width: 100%;
+    width: 100%;*/
+	overflow-x: auto;
 
 }
-
-.container_row {}
 
 /* copied from internet tree styles */
 rect {
@@ -160,6 +158,12 @@ path.link {
 .no-gutter > [class*='col-'] {
     padding-right:0;
     padding-left:0;
+}
+
+@media (min-width: 1044px) {
+    .pull-right-md {
+        float: right;
+    }
 }
 
 
