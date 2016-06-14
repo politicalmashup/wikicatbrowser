@@ -1,12 +1,6 @@
 """
-useful code (on dutch stemming):
-https://gist.github.com/herrvonb/0a247aa7dfd0d155b418
-https://github.com/6366295/uva_zoekmachines/blob/master/xml_to_esindex.py
-
-TO DO: test cases for Dutch stemming/tokenization
-
-QUESTION: concatenate p's into single speech? or consider individual p's instead of speeches?
-    Currently, I only consider speeches as totalities, without separating paragraphs.
+INDEXING XML FILE
+.
 
 """
 

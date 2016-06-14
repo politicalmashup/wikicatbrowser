@@ -1,9 +1,6 @@
 """
+RETRIEVAL
 
-see everything in index:
-http://localhost:9200/speech_index/speeches/_search?pretty=true&size=50
-
-parameter maximum number results: size
 
 """
 import json
