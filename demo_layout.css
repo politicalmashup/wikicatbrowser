@@ -157,7 +157,7 @@ path.link {
 /* remove padding from col class*/
 .no-gutter > [class*='col-'] {
     padding-right:0;
-    padding-left:0;
+    /*padding-left:0;*/
 }
 
 @media (min-width: 1044px) {
