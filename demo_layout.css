@@ -153,6 +153,26 @@ path.link {
   border-radius: 4px;
   cursor: pointer;
 }
+/* styles for results list */ 
+
+.panel-group {
+	margin-bottom: 0;
+}
+.panel-group .list-group {
+	margin-bottom: 0;
+}
+
+.panel-group .list-group .list-group-item {
+	border-radius: 0;
+	border-left: none;
+	border-right: none;
+	/* todo maybe indent text of links a bit */
+}
+
+.panel-group .list-group .list-group-item:last-child {
+	border-bottom: none;
+}
+
 
 /* remove padding from col class*/
 .no-gutter > [class*='col-'] {

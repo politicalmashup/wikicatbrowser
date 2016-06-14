@@ -432,7 +432,7 @@ function toggle(d) {
 		function clack(d) {
 		// remove the old terms (all childs of the accordion)
 		var accordion = $("#ResultsAccordion")[0];
-		$('.list-group li').remove();
+		$('.panel-group panel-default').remove();
 		/*while (accordion.firstChild) {
 			if accordion.firstCh
 			accordion.removeChild(accordion.firstChild);
@@ -444,10 +444,11 @@ function toggle(d) {
 			//console.log("Add a NE entry" + n.name);
 			var accordion = $("#ResultsAccordion");
 			
-			var NE = $('<li />')
+			var NE = $('<div />')
 				.attr("name", n.name) // each name should only occur once
 				.attr("class", "panel panel-default");
-			
+
+				
 			//content of NE heading - text of NE, onClick opens the list
 			var a = $('<a />')
 			.attr('href', "#"+id)// reference to the item that contains the list
@@ -455,18 +456,24 @@ function toggle(d) {
 			.attr("data-toggle", "collapse")
 			.attr("data-parent", "#accordion");
 			
-			
-			/*var NE_heading = $('<div />')
+			var NE_title = $('<div />')
+				.attr("class", "panel-title")
+				.append(a);
+				
+			var NE_heading = $('<div />')
 				.attr("class", "panel-heading")
 				.append(a);
 		
-			NE.append(NE_heading);*/
-			NE.append(a);
+			NE.append(NE_heading);
+			
 			
 			// this is the collapsible list
-			var collapsible = $('<ul />')
+			var collapsible = $('<div />')
 				.attr("id", id)
 				.attr("class", "panel-collapse collapse");
+			
+			var listGroup = $('<div />')
+				.attr("class", "list-group");
 			
 			// list inside the collapsible
 			//var list = $('<ul />')
@@ -476,8 +483,8 @@ function toggle(d) {
 			// for each link add a list entry
 			n.links.forEach(function (l) {
 				//console.log("Add a list entry" + l.name);
-				var listEntry = $('<li />')
-					.attr("style", "list-style-type:none");
+				var listEntry = $('<div />')
+					.attr("style", "list-group-item");
 				var listEntryLink = $('<a />')
 				//TODO give some unique ids- don't need IDs?
 				//.attr("id", l.name)
@@ -485,12 +492,14 @@ function toggle(d) {
 				.attr('href', l.href)
 				.attr("target", "_blank"); // opens link in new tab
 				listEntry.append(listEntryLink);
-				collapsible.append(listEntry);
+				listGroup.append(listEntry);
 				//list.append(listEntry)
 			});
 		
+
+				
 		// append this NE to the accordion		
-		accordion.append(NE.append(collapsible));
+		accordion.append(NE.append(collapsible.append(listGroup)));
 		// increment collapsible ID
 		id++;
 		});
