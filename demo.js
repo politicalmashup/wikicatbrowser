@@ -17,7 +17,7 @@ $(document).ready(function(){
 	console.log("Parameters from url: start: "+ urlParam('start') + " end: "+ urlParam('end') + " POV: " + urlParam("POV"));
 	
 	//*** sidebar ***
-		$('#slide-submenu').on('click',function() {			        
+	$('#slide-submenu').on('click',function() {			        
         $(this).closest('.list-group').fadeOut('slide',function(){
         	$('.mini-submenu').fadeIn();	
         });
@@ -237,11 +237,7 @@ function toggle(d) {
 		function clack(d) {
 		// remove the old terms (all childs of the accordion)
 		var accordion = $("#ResultsAccordion")[0];
-		$('.panel-group panel-default').remove();
-		/*while (accordion.firstChild) {
-			if accordion.firstCh
-			accordion.removeChild(accordion.firstChild);
-		}*/
+		$('div[name=NE]').remove();
 
 		// fill with the new terms
 		var id = 0;
@@ -250,7 +246,7 @@ function toggle(d) {
 			var accordion = $("#ResultsAccordion");
 			
 			var NE = $('<div />')
-				.attr("name", n.name) // each name should only occur once
+				.attr("name", "NE") // each name should only occur once
 				.attr("class", "panel panel-default");
 
 				
