@@ -1,12 +1,4 @@
 $(document).ready(function(){
-	// ***** make the search text entry box ****
-	var searchTextBox = $("#SearchTextBox")
-	.oninput="search()";
-
-	function search() {
-		var SearchText = document.getElementById('SearchTextBox').text;
-	}
-	
 	// *** get arguments from url ****
 	var urlParam = function(name, w){
     w = w || window;
@@ -14,7 +6,32 @@ $(document).ready(function(){
         val = w.location.search.match(rx);
     return !val ? '':val[1];
 	}
-	console.log("Parameters from url: start: "+ urlParam('start') + " end: "+ urlParam('end') + " POV: " + urlParam("POV"));
+	
+	/*
+	set important parameters and defaults
+	*/
+	var startYear =  urlParam('start') != '' ?  urlParam('start') : "1960";
+	var endYear = urlParam('end') != '' ?  urlParam('end') : "2015";
+	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese Unie";
+	var searchText = "";
+	console.log("Parameters: start: "+ startYear + " end: "+ endYear + " POV: " + POV);
+	
+	
+	// ***** process user input from search text entry box ****
+	$(document).on('click', 'form[role="search"] button[type="submit"]', function(event) {
+		event.preventDefault();
+		var form = $(this).closest('form'),
+			input = form.find('input');
+		searchText = input.val();
+		form.addClass('active');
+		console.log("searched text: " + input.val());
+		//TODO query importance for all visible links
+		// update the links
+		d3.select("#treeContainer").select("#svg").selectAll("path.link")
+			//TODO set stroke-width according to importance value returned from query
+			.attr("style", function(d) {return pathStrokeWidth(d);});
+		});
+
 	
 	//*** sidebar ***
 	$('#slide-submenu').on('click',function() {			        
@@ -29,7 +46,7 @@ $(document).ready(function(){
         $('.mini-submenu').hide();
 	})
 	
-	
+/**** draw the tree **/	
 var m = [10, 120, 10, 120],//margins for tree inside svg
 	// make svg full width
 	w = $("#rowNoGutter").innerWidth()-40, // default padding of col class is 15 px left and right
@@ -38,17 +55,19 @@ var m = [10, 120, 10, 120],//margins for tree inside svg
     i = 0,
     root;
 	
-console.log(screen.height);
 
 var tree = d3.layout.tree()
     .size([h, w]);
 
 var diagonal = d3.svg.diagonal()
-    .projection(function(d) { return [d.y, d.x]; });
+    .projection(function(d) {
+		//console.log("called diagonal for" + d.id);
+		return [d.y, d.x]; });
 
 
 var vis = d3.select("#treeContainer").append("svg:svg")
-	    .attr("class","svg_container")
+	.attr("id", "svg")
+	.attr("class","svg_container")
     .attr("width", w)
     .attr("height", h)
     .style("overflow", "scroll")
@@ -112,9 +131,8 @@ function update(source) {
 		return "M -" +d.value +" 0 v " + d.value + " h " + 2*d.value + " v -" + 2*d.value + " h -"+ 2*d.value + " Z";
 	}
 
-
+	// shape of the nodes
   nodeEnter.append("path")
-
 	  // moved "on click to svg:circle" from nodeEnter, because should only toggle if clicked on circle, when clicked on text "clack" is performed
 	  // don't know what is the difference between these two variants: 
 	  //.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); });
@@ -168,7 +186,10 @@ function update(source) {
 
   // Update the links…
   var link = vis.selectAll("path.link")
-      .data(tree.links(nodes), function(d) { return d.target.id; });
+	.attr("style", "stroke-width: 10 px")
+      .data(tree.links(nodes), function(d) { 
+	  //console.log(d.target.id);
+	  return d.target.id; });
 
   // Enter any new links at the parent's previous position.
   link.enter().insert("svg:path", "g")
@@ -181,6 +202,9 @@ function update(source) {
       .duration(duration)
       .attr("d", diagonal);
 
+	// set style according to importance of the target node for search term
+	// do not do this in link.enter() because style has to affect all links, not only newly entered ones
+	link.attr("style", function(d) {return pathStrokeWidth(d);});
   // Transition links to their new position.
   link.transition()
       .duration(duration)
@@ -193,6 +217,7 @@ function update(source) {
         var o = {x: source.x, y: source.y};
         return diagonal({source: o, target: o});
       })
+	  .attr("style", function(d) {return pathStrokeWidth(d);})
       .remove();
 
   // Stash the old positions for transition.
@@ -308,5 +333,22 @@ function toggle(d) {
 		// increment collapsible ID
 		id++;
 		});
+	}
+	
+	/*
+	for a link with specified target.id returns the path stroke-width
+	if there is a search text, queries for the importance of this text, else returns the default
+	*/
+	function pathStrokeWidth(d) {
+		if (searchText != "") {
+			console.log("search text" + searchText + d.target.id)
+			//TODO query the importance of the target node and set stroke width accordingly
+			return "stroke-width: 10px";
+		}
+		else {
+			// no search text- take default stroke width
+			console.log("no search text" + d.target.id)
+			return "stroke-width: 2px";
+		}
 	}
 });
