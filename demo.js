@@ -30,11 +30,15 @@ $(document).ready(function(){
 	})
 	
 	
-var m = [20, 120, 20, 120],//margins
-	w = $("#treeContainer").outerWidth(), //- m[1] - m[3],
-    h = 800 - m[0] - m[2],
+var m = [10, 120, 10, 120],//margins for tree inside svg
+	// make svg full width
+	w = $("#rowNoGutter").innerWidth()-40, // default padding of col class is 15 px left and right
+    //h = 800 - m[0] - m[2],
+	h = $(window).height() - 140,
     i = 0,
     root;
+	
+console.log(screen.height);
 
 var tree = d3.layout.tree()
     .size([h, w]);

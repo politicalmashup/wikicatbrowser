@@ -1,10 +1,9 @@
 @charset "utf-8";
-
-
 body {
-  padding-top: 55px; /* add padding for fixed navbar to not overlap with content */
-  width: auto;
+	padding-top: 55px;
 }
+
+
 /*
 own styles for the demo
 */
