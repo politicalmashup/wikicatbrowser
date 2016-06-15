@@ -95,34 +95,23 @@ function update(source) {
       .attr("transform", function(d) { return "translate(" + source.y0 + "," + source.x0 + ")"; })
 	  ;
 
-	function circle(d) {
+	// path specifications for the node shapes
+	function circle(d) {// radius = d.value, center = 0
 		return "M 0, 0 m -" + d.value + ", 0 a " + d.value + "," + d.value + " 0 1,0 " + d.value*2 + ",0 a " + d.value + "," + d.value +" 0 1,0 -" + d.value*2 + ", 0";
 	}
 	
-	function square(d) {
-		console.log("M10 10 h " + 2*d.value + " v " + 2*d.value + " h -" + 2*d.value + " Z");
-		return "M0 0 v " + d.value + " h " + 2*d.value + " v -" + 2*d.value + " h -"+ 2*d.value + " Z";
-		//return "M0 0 h " + 2*d.value + " v " + 2*d.value + " h -" + 2*d.value + " Z";
+	function square(d) {// side length = d.value, center = 0
+		return "M -" +d.value +" 0 v " + d.value + " h " + 2*d.value + " v -" + 2*d.value + " h -"+ 2*d.value + " Z";
 	}
 
-	//var square = "M10 10 H 90 V 90 H 10 L 10 10";
 
   nodeEnter.append("path")
-      //attr("r", 1e-6)
-      //.style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; })
+
 	  // moved "on click to svg:circle" from nodeEnter, because should only toggle if clicked on circle, when clicked on text "clack" is performed
-	  // don't know what is the difference between these two variants
+	  // don't know what is the difference between these two variants: 
 	  //.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); });
-	  //.on("click", function(d) { toggle(d); update(d); });
-	  
-	  //.style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; })
-	  
+	  //.on("click", function(d) { toggle(d); update(d); });	  	  
 	.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); })
-	.attr("name", function(d) { return d.children || d._children ? "innerNode" : "leaf"; })
-    //.attr("d", d3.svg.symbol()
-	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
-	//	.type(function(d) { return d.children || d._children ? "circle" : "square"; }))
-	//.attr("id", function(d) { console.log(circle(d)); })
 	.attr("d", 
 	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
 		function(d) { return d.children || d._children ?  circle(d) : square(d); })
@@ -133,11 +122,6 @@ function update(source) {
 	.style("cursor", function (d) {return d.children || d._children ? "pointer" : "default";})
     //.call(force.drag)
 	;
-	
-	/*$('path[name="innerNode"]').each(function(i, el) {
-		console.log($(this).attr('name'), el.name);
-		$(this).attr("r", function(d) { return d.value; });
-	});*/
 
   nodeEnter.append("svg:text")
       .attr("x", function(d) { return d.children || d._children ? -10 : 10; })
