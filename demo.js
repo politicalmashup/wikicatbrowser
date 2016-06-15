@@ -95,6 +95,18 @@ function update(source) {
       .attr("transform", function(d) { return "translate(" + source.y0 + "," + source.x0 + ")"; })
 	  ;
 
+	function circle(d) {
+		return "M 0, 0 m -" + d.value + ", 0 a " + d.value + "," + d.value + " 0 1,0 " + d.value*2 + ",0 a " + d.value + "," + d.value +" 0 1,0 -" + d.value*2 + ", 0";
+	}
+	
+	function square(d) {
+		console.log("M10 10 h " + 2*d.value + " v " + 2*d.value + " h -" + 2*d.value + " Z");
+		return "M0 0 v " + d.value + " h " + 2*d.value + " v -" + 2*d.value + " h -"+ 2*d.value + " Z";
+		//return "M0 0 h " + 2*d.value + " v " + 2*d.value + " h -" + 2*d.value + " Z";
+	}
+
+	//var square = "M10 10 H 90 V 90 H 10 L 10 10";
+
   nodeEnter.append("path")
       //attr("r", 1e-6)
       //.style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; })
@@ -106,13 +118,26 @@ function update(source) {
 	  //.style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; })
 	  
 	.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); })
-    .attr("d", d3.svg.symbol()
-        .type(function(d) { return d.children || d._children ? "circle" : "square"; })) // need d.children and d._children
-    .style("fill", function(d) { return d.level; })
+	.attr("name", function(d) { return d.children || d._children ? "innerNode" : "leaf"; })
+    //.attr("d", d3.svg.symbol()
+	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
+	//	.type(function(d) { return d.children || d._children ? "circle" : "square"; }))
+	//.attr("id", function(d) { console.log(circle(d)); })
+	.attr("d", 
+	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
+		function(d) { return d.children || d._children ?  circle(d) : square(d); })
+	.style("fill", function(d) { return d.level; })
+	//TODO later on remove stroke, but have noes with white color now
+	.style("stroke", "lightsteelblue")
 	// only have pointer cursor for inner nodes, leaf nodes cannot be expanded further
-	  .style("cursor", function (d) {return d.children || d._children ? "pointer" : "default";})
+	.style("cursor", function (d) {return d.children || d._children ? "pointer" : "default";})
     //.call(force.drag)
 	;
+	
+	/*$('path[name="innerNode"]').each(function(i, el) {
+		console.log($(this).attr('name'), el.name);
+		$(this).attr("r", function(d) { return d.value; });
+	});*/
 
   nodeEnter.append("svg:text")
       .attr("x", function(d) { return d.children || d._children ? -10 : 10; })
@@ -122,15 +147,17 @@ function update(source) {
       .text(function(d) { return d.name; })
       .style("fill-opacity", 1e-6)
 	  .attr("class", "hyper").on("click", clack);
+	 
 
   // Transition nodes to their new position.
   var nodeUpdate = node.transition()
       .duration(duration)
       .attr("transform", function(d) { return "translate(" + d.y + "," + d.x + ")"; });
 
+	// not sure whether these selections of circles still work
   nodeUpdate.select("circle")
       .attr("r", 4.5)
-      .style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; });
+      .style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; }); //#fff is white
 
   nodeUpdate.select("text")
       .style("fill-opacity", 1);
