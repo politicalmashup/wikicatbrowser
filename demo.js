@@ -18,14 +18,14 @@ $(document).ready(function(){
 	
 	//*** sidebar ***
 	$('#slide-submenu').on('click',function() {			        
-        $(this).closest('.list-group').fadeOut('slide',function(){
+        $(this).closest('.panel').fadeOut('slide',function(){
         	$('.mini-submenu').fadeIn();	
         });
         
       });
 
 	$('.mini-submenu').on('click',function(){		
-        $(this).next('.list-group').toggle('slide');
+        $(this).next('.panel').toggle('slide');
         $('.mini-submenu').hide();
 	})
 	
