@@ -31,9 +31,7 @@ $(document).ready(function(){
 	
 	
 var m = [20, 120, 20, 120],//margins
-	w = 10000 - m[1] - m[3],
-    //w = 1280 - m[1] - m[3],
-	//w = $("#container").innerWidth() - m[1] - m[3],
+	w = $("#treeContainer").outerWidth(), //- m[1] - m[3],
     h = 800 - m[0] - m[2],
     i = 0,
     root;
@@ -46,8 +44,14 @@ var diagonal = d3.svg.diagonal()
 
 
 var vis = d3.select("#treeContainer").append("svg:svg")
-    .attr("width", w + m[1] + m[3])
-    .attr("height", h + m[0] + m[2])
+	    .attr("class","svg_container")
+    .attr("width", w)
+    .attr("height", h)
+    .style("overflow", "scroll")
+    //.style("background-color","#EEEEEE")
+	.attr("style", "outline: thin solid #337ab7;")
+  .append("svg:g")
+    .attr("class","drawarea")
   .append("svg:g")
     .attr("transform", "translate(" + m[3] + "," + m[0] + ")");
 	
@@ -192,6 +196,30 @@ function update(source) {
     d.x0 = d.x;
     d.y0 = d.y;
   });
+  
+  /* zoom */
+      d3.select("svg")
+        .call(d3.behavior.zoom()
+              .scaleExtent([0.5, 5])
+              .on("zoom", zoom));
+}
+
+/* zoom */
+function zoom() {
+    var scale = d3.event.scale,
+        translation = d3.event.translate,
+        tbound = -h * scale,
+        bbound = h * scale,
+        lbound = (-w + m[1]) * scale,
+        rbound = (w - m[3]) * scale;
+    // limit translation to thresholds
+    translation = [
+        Math.max(Math.min(translation[0], rbound), lbound),
+        Math.max(Math.min(translation[1], bbound), tbound)
+    ];
+    d3.select(".drawarea")
+        .attr("transform", "translate(" + translation + ")" +
+              " scale(" + scale + ")");
 }
 
 // Toggle children.

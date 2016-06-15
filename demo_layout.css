@@ -37,17 +37,6 @@ own styles for the demo
 	  stroke-width: 2px;
 	}
 
- /* don't override container class, otherwise get problem with footer that is in container*/ 
-.treeContainer {
-	/*position: absolute;
-    z-index: 1;
-	overflow-x: scroll !important;
-	padding: 0;
-    width: 100%;*/
-	overflow-x: auto;
-
-}
-
 /* copied from internet tree styles */
 rect {
   fill: none;
@@ -186,3 +175,7 @@ path.link {
     }
 }
 
+/* make svg inside treeContainer scrollable */
+svg {
+    pointer-events: all;
+}
