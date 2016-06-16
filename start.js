@@ -1,7 +1,8 @@
+var startYear=1960,
+	endYear=2016;
+
 $(document).ready(function(){
 
-	var startYear=1960,
-		endYear=2016;
 //*** year pickers *+//
 $('#startPicker').datepicker( 
 {
@@ -40,19 +41,93 @@ $('#endPicker').datepicker(
 		endYear = ev.date.getFullYear();
 		$('#startPicker').datepicker('setEndDate', (new Date(ev.date.getFullYear()-1, 01, 01, 0, 0, 0, 0)));
 	});
-	
-//*** POV search box **//
-// Submit search event.preventDefault() is important, this prevents the form from submitting
-		$(document).on('click', 'form[role="search"] button[type="submit"]', function(event) {
-			event.preventDefault();
-			var $form = $(this).closest('form'),
-				$input = $form.find('input');
-			$form.addClass('active');
-			console.log("Submit was trigered from inactive search" + $input.val());
-			//$input.focus();
-			// go to next page with demo and pass parameter as POV
-			//TODO remove defaults for start+ end year, put warning if user did not enter these before
-			window.location.href = "demo.html?start="+startYear+"&end="+endYear+"&POV="+$input.val();
-		});
 
 });
+
+
+var myApp = angular.module('myApp', [])
+.directive('tagManager', function() {
+    return {
+        restrict: 'E',
+        scope: {
+          tags: '=',
+          autocomplete: '=autocomplete'
+        },
+        template:
+            '<div class="input-group"><input type="text" class="form-control" placeholder="Europese Unie" ng-model="POV"/> ' +
+            '<span class="input-group-btn"><a class="btn btn-info active" ng-click="openDemo()">'+
+			'<span class="glyphicon glyphicon-search"></span></a></span></div>',
+        link: function ( $scope, $element ) {
+            
+      		var input = angular.element($element).find('input');
+
+      		// setup autocomplete
+      		if ($scope.autocomplete) {
+              $scope.autocompleteFocus = function(event, ui) {
+				console.log("autocomplete was called");
+                input.val(ui.item.value);
+                return false;
+              };
+              $scope.autocompleteSelect = function(event, ui) {
+				console.log("autocomplete select was called");
+                $scope.POV = ui.item.value;
+                //$scope.$apply( $scope.add );
+                
+                return false;
+              };
+              $($element).find('input').autocomplete({
+                    minLength: 0,
+                    source: function(request, response) {
+                      var item;
+                      return response((function() {
+                        var _i, _len, _ref, _results;
+                        _ref = $scope.autocomplete;
+                        _results = [];
+                        for (_i = 0, _len = _ref.length; _i < _len; _i++) {
+                          item = _ref[_i];
+                          if (item.toLowerCase().indexOf(request.term.toLowerCase()) !== -1) {
+                            _results.push(item);
+                          }
+                        }
+                        return _results;
+                      })());
+                    },
+                    focus: (function(_this) {
+                      return function(event, ui) {
+                        return $scope.autocompleteFocus(event, ui);
+                      };
+                    })(this),
+                    select: (function(_this) {
+                      return function(event, ui) {
+                        return $scope.autocompleteSelect(event, ui);
+                      };
+                    })(this)
+                  });
+            }	
+                  
+
+             // adds the new tag to the array
+            $scope.openDemo = function() {
+				window.location.href = "demo.html?start="+startYear+"&end="+endYear+"&POV="+$scope.POV;
+            };
+            
+            
+            // capture keypresses
+            input.bind( 'keypress', function ( event ) {
+                // enter was pressed
+                if ( event.keyCode == 13 ) {
+					// very important, otherwise page is reloaded!
+					event.preventDefault();
+                    $scope.$apply( $scope.openDemo );
+                }
+            });
+        }
+    };
+})
+
+.controller('tagsCtrl', function ( $scope ) {
+    $scope.allTags = [ 'Europese Unie', 'Interesting Term', 'World Peace', 'directive', 'edit', 'label', 'modal', 'close', 'button', 'grid', 'javascript', 'html', 'badge', 'dropdown'];
+});
+
+
+
