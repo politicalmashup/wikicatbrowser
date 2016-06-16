@@ -57,7 +57,9 @@ var m = [10, 120, 10, 120],//margins for tree inside svg
 	
 
 var tree = d3.layout.tree()
-    .size([h, w]);
+	.nodeSize([45, 45]) //TODO change node size here to fit maximum value of size (2 times value)
+    //.size([h, w])
+	;
 
 var diagonal = d3.svg.diagonal()
     .projection(function(d) {
@@ -73,10 +75,12 @@ var vis = d3.select("#treeContainer").append("svg:svg")
     .style("overflow", "scroll")
     //.style("background-color","#EEEEEE")
 	.attr("style", "outline: thin solid #337ab7;")
-  .append("svg:g")
-    .attr("class","drawarea")
-  .append("svg:g")
-    .attr("transform", "translate(" + m[3] + "," + m[0] + ")");
+	.call(zm = d3.behavior.zoom().scaleExtent([0.1,5]).on("zoom", redraw)).append("g")
+    .attr("transform", "translate(" + m[3] +"," + h/2 + ")")
+	;
+
+	//necessary so that zoom knows where to zoom and unzoom from
+	zm.translate([m[3],  h/2]);
 	
 
 d3.json("flare.json", function(json) {
@@ -150,10 +154,12 @@ function update(source) {
 	;
 
   nodeEnter.append("svg:text")
-      .attr("x", function(d) { return d.children || d._children ? -10 : 10; })
+		// if text of inner nodes is to displayed left, return negative value for inner nodes
+      .attr("x", function(d) { return d.value +2; })
       .attr("dy", ".35em")
 	  //TODO maybe anchor all at the start
-      .attr("text-anchor", function(d) { return d.children || d._children ? "end" : "start"; })
+      //.attr("text-anchor", function(d) { return d.children || d._children ? "end" : "start"; })
+	   .attr("text-anchor", "start")
       .text(function(d) { return d.name; })
       .style("fill-opacity", 1e-6)
 	  .attr("class", "hyper").on("click", clack);
@@ -226,29 +232,15 @@ function update(source) {
     d.y0 = d.y;
   });
   
-  /* zoom */
-      d3.select("svg")
-        .call(d3.behavior.zoom()
-              .scaleExtent([0.5, 5])
-              .on("zoom", zoom));
 }
 
-/* zoom */
-function zoom() {
-    var scale = d3.event.scale,
-        translation = d3.event.translate,
-        tbound = -h * scale,
-        bbound = h * scale,
-        lbound = (-w + m[1]) * scale,
-        rbound = (w - m[3]) * scale;
-    // limit translation to thresholds
-    translation = [
-        Math.max(Math.min(translation[0], rbound), lbound),
-        Math.max(Math.min(translation[1], bbound), tbound)
-    ];
-    d3.select(".drawarea")
-        .attr("transform", "translate(" + translation + ")" +
-              " scale(" + scale + ")");
+
+//Redraw for zoom
+function redraw() {
+  //console.log("here", d3.event.translate, d3.event.scale);
+  vis.attr("transform",
+      "translate(" + d3.event.translate + ")"
+      + " scale(" + d3.event.scale + ")");
 }
 
 // Toggle children.
