@@ -46,6 +46,7 @@
 <script src="start.js"></script>
  </head>
  <body>
+
 	<div class=container-fluid">
 	  <nav class="navbar navbar-inverse navbar-static-top">
       <div class="container">
@@ -97,12 +98,15 @@
 		</div>
 		</div>
 			<!-- POV search box -->
+			<div ng-app="POVEntry">
 				<form class="form-inline" role="search" id="search-input">
 				<h4>Enter a point of view from which you want to explore the data</h4>
-					<div class="input-group col-xs-6 col-md-6" ng-app="myApp" ng-controller="tagsCtrl">
-					<tag-manager tags="tags" autocomplete="allTags"></tag-manager>
+					<div class="input-group col-xs-6 col-md-6"  ng-controller="POVEntryControl">
+					<tag-manager tags="tags" autocomplete="allTags">
+					</tag-manager>
 					</div>
 				</form>
+			</div>
 		</div>
 	</div><!-- end of row, is needed that footer has line before it-->
 	</div><!-- end of container-->

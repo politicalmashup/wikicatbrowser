@@ -1,5 +1,5 @@
-var startYear=1960,
-	endYear=2016;
+var startYear=0,
+	endYear=0;
 
 $(document).ready(function(){
 
@@ -45,7 +45,7 @@ $('#endPicker').datepicker(
 });
 
 
-var myApp = angular.module('myApp', [])
+var myApp = angular.module('POVEntry', [])
 .directive('tagManager', function() {
     return {
         restrict: 'E',
@@ -53,8 +53,7 @@ var myApp = angular.module('myApp', [])
           tags: '=',
           autocomplete: '=autocomplete'
         },
-        template:
-            '<div class="input-group"><input type="text" class="form-control" placeholder="Europese Unie" ng-model="POV"/> ' +
+		template: '<div class="input-group"><input type="text" class="form-control" placeholder="Europese Unie" ng-model="POV"/> ' +
             '<span class="input-group-btn"><a class="btn btn-info active" ng-click="openDemo()">'+
 			'<span class="glyphicon glyphicon-search"></span></a></span></div>',
         link: function ( $scope, $element ) {
@@ -108,7 +107,13 @@ var myApp = angular.module('myApp', [])
 
              // adds the new tag to the array
             $scope.openDemo = function() {
-				window.location.href = "demo.html?start="+startYear+"&end="+endYear+"&POV="+$scope.POV;
+				if ((startYear == 0) || (endYear == 0)) {
+					//TODO open warning dialogue (modal?) whether to continue with defaults
+					window.location.href = "demo.html?start=1960"+startYear+"&end=2016"+endYear+"&POV="+$scope.POV;
+				}
+				else {
+					window.location.href = "demo.html?start="+startYear+"&end="+endYear+"&POV="+$scope.POV;
+				}
             };
             
             
@@ -125,9 +130,12 @@ var myApp = angular.module('myApp', [])
     };
 })
 
-.controller('tagsCtrl', function ( $scope ) {
+.controller('POVEntryControl', function ( $scope ) {
     $scope.allTags = [ 'Europese Unie', 'Interesting Term', 'World Peace', 'directive', 'edit', 'label', 'modal', 'close', 'button', 'grid', 'javascript', 'html', 'badge', 'dropdown'];
-});
+	
+	});
+
+
 
 
 
