@@ -310,7 +310,7 @@ function toggle(d) {
 				//.attr("style", "list-style-type:none");
 			//	.attr("style", "collapse panel-collapse");
 
-			// for each link add a list entry
+			// for each href add a list entry
 			n.links.forEach(function (l) {
 				//console.log("Add a list entry" + l.name);
 				var listEntry = $('<div />')
@@ -320,7 +320,7 @@ function toggle(d) {
 				//.attr("id", l.name)
 				.text(l.name + " (" + l.time + ")")
 				.attr('href', l.href)
-				.attr("target", "_blank"); // opens link in new tab
+				.attr("target", "_blank"); // opens speech in new tab
 				listEntry.append(listEntryLink);
 				listGroup.append(listEntry);
 				//list.append(listEntry)
