@@ -47,7 +47,7 @@ $(document).ready(function(){
 	})
 	
 /**** draw the tree **/	
-var m = [10, 120, 10, 120],//margins for tree inside svg
+var m = [10, 30, 10, 30],//margins for tree inside svg
 	// make svg full width
 	w = $("#rowNoGutter").innerWidth()-40, // default padding of col class is 15 px left and right
     //h = 800 - m[0] - m[2],
@@ -55,7 +55,7 @@ var m = [10, 120, 10, 120],//margins for tree inside svg
     i = 0,
     root;
 	
-
+console.log(m[3]);
 var tree = d3.layout.tree()
 	.nodeSize([45, 45]) //TODO change node size here to fit maximum value of size (2 times value)
     //.size([h, w])
