@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ExPoSe- Help</title>
+
+<!-- javascript-->
+<!-- load the d3.js library -->	
+<script src="http://d3js.org/d3.v3.min.js"></script>
+
+<!-- jQuery library -->
+<script src="//ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js"></script>
+<script src="//ajax.googleapis.com/ajax/libs/jqueryui/1/jquery-ui.min.js"></script>
+
+<!-- bootstrap js -->
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+
+<!-- own code for loading the info from json file-->
+<script type="text/javascript" src="demo.js"></script>
+
+
+<!-- CSS -->
+<!-- Bootstrap core CSS -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap-theme.min.css">
+
+<!-- style info, UI elements-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+
+<!-- sidebar style-->
+<link href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css" rel="stylesheet">
+
+<!-- Custom styles for the footer -->
+<link href="footer.css" rel="stylesheet">
+
+<!-- custom style -->
+<link rel="stylesheet" href="demo_layout.css" type="text/css" />
+</head>
+
+<body>
+	  
+<nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+  <div class="container">
+    <!-- Brand and toggle get grouped for better mobile display -->
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="#">ExPoSe</a>
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+
+	  <ul class="nav navbar-nav navbar-right">
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">About <b class="caret"></b></a>
+          <div class="dropdown-menu">
+		  <h4>Project partners</h4>
+		  <ul style="list-style-type:none; padding-left:0">
+			<li > Mostafa Dehghani<li/>
+			<li class="divider"></li>
+			<li > Glorianna Jagfeld<li/>
+			<li > Mathijs Mul<li/>
+			<li > Esteban Landerreche<li/>
+			<li > Alex Olieman<li/>
+			<li > Hosein Azarbonyad<li/>
+			<li > Jaap Kamps<li/>
+			<li > Maarten Marx<li/>
+		  </ul>
+          <h4>Contact</h4> ourmailaddress@uva.nl  
+          </div>
+        </li>
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </div><!-- /.container-fluid -->
+</nav>
+
+    <div class="jumbotron">
+      <div class="container">
+        <h1 class="display-3">ExPoSe WikiCat-Browser</h1>
+		ExPoSe WikiCat Browser is a system that enables users to browse and investigate parliamentary debates from a
+particular point of view. The system makes use of extracted entities from the debates in order to project the
+data on Wikipedia categories.
+        <p></p>
+      </div>
+    </div>
+
+	<div class="container">
+	<h2>Select the Point of View</h2>
+		The entry point to the WikiCat Browser is the start page on which you have to enter the point of view from which you want to explore the parliamentary data.
+		The point of view must correspond to a Wikipedia category, but no worries, the autocomplete function of the search box will help you find a suitable category for your interest.
+		
+		Furthermore, you can restrict the date range of the debates.
+		If you don't speficy start and/or end year, all debates from 1960-2015 are used.
+		
+		Hitting enter in the search box or clicking on the search icon will load the next page on which you can browse the data along the Wikipedia categories in the subtree below your point of view.
+		Loading the second page may take a while.
+	<h2>Browse Debates</h2>
+	The WikiCat Browser supports three main functionalities that are described below.
+	<h3>Browse the Category Tree</h3>
+	The main part of the webinterface is devoted to the category tree.
+	To browse through the tree, click on a category node to expand its children.
+	The size of a node lets you know how many debates belong to this category or any of its subcategories.
+	The color of the node corresponds to the average of the date of the debates that belong to this category.
+	Red = recent, blue = older.
+	Clicking on the name of a node loads the list of the top-20 named entities of debates in this category in the panel in the right side.
+	<!-- ordering of list of NEs?-->
+	
+	<h3>Select Debates according to Named Entities</h3>
+	If the name of a node was selected, the panel at the right side displays the list of the top-20 named entities of debates in this category.
+	Clicking on a named entity toggles the list of all debates in which the named entity occurs. <!-- we cannot really display all debates -->
+	By clicking on a debate, the full text of the debate will open in a new window.
+	
+	<h3>Search for Debates with a Free Text Query</h3>
+	To give you further guidance when exploring the category tree, you can enter a free text query in the search box at the top.
+	The paths in the tree will update according to the importance of the nodes for your text query.
+	Categories at the end of thick paths will contain more debates that are relevant for your text query.
+	</div>  
+
+	  <footer>
+	  <hr>
+		<div class="container">
+        <p>&copy; 2016 ExPoSe <span style="float:right"> ourmailaddress@uva.nl </span></p> 
+		</div>
+      </footer>
+  </body>
+</html>

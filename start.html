@@ -16,20 +16,22 @@
   <script src="http://ajax.googleapis.com/ajax/libs/angularjs/1.5.3/angular-messages.min.js"></script>
 
  <!-- Angular Material Library -->
- <script src="http://ajax.googleapis.com/ajax/libs/angular_material/1.1.0-rc2/angular-material.min.js"></script>
+<script src="http://ajax.googleapis.com/ajax/libs/angular_material/1.1.0-rc2/angular-material.min.js"></script>
 
- <!-- jQuery library -->
+<!-- jQuery library -->
 <script src="//ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js"></script>
 <script src="//ajax.googleapis.com/ajax/libs/jqueryui/1/jquery-ui.min.js"></script>
 
 <!-- bootstrap js -->
 <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
  
+ <!-- own code -->
+<script src="start.js"></script>
 
+<!-- CSS -->
 <!-- Bootstrap core CSS -->
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
 <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap-theme.min.css">
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
 
 <!-- jQuery UI CSS-->
 <link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
@@ -38,30 +40,53 @@
 <link rel="stylesheet" href="bootstrap-datepicker.standalone.min.css">
 <script src="bootstrap-datepicker.min.js"></script>
 
-
 <!-- Custom styles for the footer -->
 <link href="footer.css" rel="stylesheet">
 
-<!-- own code -->
-<script src="start.js"></script>
  </head>
  <body>
 
-	<div class=container-fluid">
-	  <nav class="navbar navbar-inverse navbar-static-top">
-      <div class="container">
-        <div class="navbar-header">
-          <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#navbar" aria-expanded="false" aria-controls="navbar">
-            <span class="sr-only">Toggle navigation</span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-            <span class="icon-bar"></span>
-          </button>
-          <a class="navbar-brand" href="#">ExPoSe</a>
-        </div>
-	</div>
-    </nav>
-	</div>
+<nav class="navbar navbar-inverse navbar-static-top" role="navigation">
+  <div class="container">
+    <!-- Brand and toggle get grouped for better mobile display -->
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="#">ExPoSe</a>
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">      
+	  <ul class="nav navbar-nav navbar-right">
+        <li><a href="help.html" target="_blank">Help</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">About <b class="caret"></b></a>
+          <div class="dropdown-menu">
+		  <h4>Project partners</h4>
+		  <ul style="list-style-type:none; padding-left:0">
+			<li > Mostafa Dehghani<li/>
+			<li class="divider"></li>
+			<li > Glorianna Jagfeld<li/>
+			<li > Mathijs Mul<li/>
+			<li > Esteban Landerreche<li/>
+			<li > Alex Olieman<li/>
+			<li > Hosein Azarbonyad<li/>
+			<li > Jaap Kamps<li/>
+			<li > Maarten Marx<li/>
+		  </ul>
+          <h4>Contact</h4> ourmailaddress@uva.nl  
+          </div>
+        </li>
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </div><!-- /.container-fluid -->
+</nav>
+
+
 	<div class="container">
 	<div class="row">
         <div class="col-xs-11 col-xs-offset-1 col-md-11 col-md-offset-1">
@@ -113,7 +138,7 @@
 	  <footer>
 	  <hr>
 		<div class="container">
-        <p>&copy; 2016 ExPoSe</p>
+        <p>&copy; 2016 ExPoSe <span style="float:right"> ourmailaddress@uva.nl </span></p>
 		</div>
       </footer>
 
