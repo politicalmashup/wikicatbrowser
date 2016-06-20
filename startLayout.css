@@ -1,0 +1,10 @@
+/*
+styles for modal
+*/
+.modal-header {
+  color: #8a6d3b;
+  background-color: #fcf8e3;
+/*modal headere has sharp borders, make them not overlap with the parent div's borders */
+  -moz-border-radius: 6px 6px 0 0;
+ border-radius: 6px 6px 0 0; /* standards-compliant: (IE) */
+}

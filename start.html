@@ -40,8 +40,11 @@
 <link rel="stylesheet" href="bootstrap-datepicker.standalone.min.css">
 <script src="bootstrap-datepicker.min.js"></script>
 
-<!-- Custom styles for the footer -->
-<link href="footer.css" rel="stylesheet">
+<!-- Custom layout -->
+<link href="startLayout.css" rel="stylesheet">
+
+<!-- Custom styles for shared elements in all pages (footer, about) -->
+<link href="sharedLayout.css" rel="stylesheet">
 
  </head>
  <body>
@@ -131,9 +134,31 @@
 					</tag-manager>
 					</div>
 				</form>
+					<!-- Modal -->
+<div id="myModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Timespan information missing</h4>
+      </div>
+      <div class="modal-body" id="modalBody">
+	  <p></p>
+      </div>
+      <div class="modal-footer">
+		<button type="button" class="btn btn-primary pull-left" id="continueDefaultTimeBtn"></button>
+        <button type="button" class="btn btn-default" data-dismiss="modal">Cancel</button>
+      </div>
+    </div>
+
+  </div>
+ </div>
 			</div>
 		</div>
 	</div><!-- end of row, is needed that footer has line before it-->
+
 	</div><!-- end of container-->
 	  <footer>
 	  <hr>

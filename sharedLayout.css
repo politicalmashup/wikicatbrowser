@@ -1,3 +1,9 @@
+/*
+defines layouts shared for all pages of the wikicat browser
+*/
+/*
+styles related to footer
+*/
 html {
     position: relative;
     min-height: 100%;
@@ -15,4 +21,15 @@ footer {
 
 footerMailaddres {
 	text-align: center;
+}
+
+/* styles for about dropout */
+.dropdown-menu {
+	padding-left:4px;
+	padding-right:4px;
+}
+
+.parterList {
+	list-style-type:none;
+	padding-left:2px;
 }

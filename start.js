@@ -1,17 +1,20 @@
 var startYear=0,
-	endYear=0;
+	endYear=0
+	defaultStartYear=1960,
+	defaultEndYear=2016,
+	POV="";
 
 $(document).ready(function(){
 
-//*** year pickers *+//
+//*** year pickers *//
 $('#startPicker').datepicker( 
 {
 	format: "yyyy",
 	startView: 2,
 	minViewMode: 2,
 	autoclose: true,
-	startDate: new Date(1960, 01, 01, 0, 0, 0, 0),
-	endDate: new Date(2016, 01, 01, 0, 0, 0, 0)
+	startDate: new Date(defaultStartYear, 01, 01, 0, 0, 0, 0),
+	endDate: new Date(defaultEndYear, 01, 01, 0, 0, 0, 0)
 	/*
     format: "yyyy",
     startView: 2,
@@ -22,8 +25,13 @@ $('#startPicker').datepicker(
 		console.log(ev.date.getFullYear());
 		startYear=ev.date.getFullYear();
 		// set the end year as one more than the start year
-		$('#endPicker').datepicker('setStartDate', (new Date(ev.date.getFullYear()+1, 01, 01, 0, 0, 0, 0)));
-	});
+		$('#endPicker').datepicker('setStartDate', (new Date(ev.date.getFullYear(), 01, 01, 0, 0, 0, 0)));
+}).keyup(function(e) { // reset start Year and startDate of end year if content of datepicker is cleared
+    if(e.keyCode == 8 || e.keyCode == 46) {
+		startYear = 0;
+       $('#endPicker').datepicker('setStartDate', (new Date(defaultStartYear, 01, 01, 0, 0, 0, 0)));
+    }
+});
 
 $('#endPicker').datepicker( 
 	
@@ -32,14 +40,35 @@ $('#endPicker').datepicker(
 	startView: 2,
 	minViewMode: 2,
 	autoclose: true,
-	startDate: new Date(1960, 01, 01, 0, 0, 0, 0),
-	endDate: new Date(2016, 01, 01, 0, 0, 0, 0)
+	startDate: new Date(defaultStartYear, 01, 01, 0, 0, 0, 0),
+	endDate: new Date(defaultEndYear, 01, 01, 0, 0, 0, 0)
 
 }).on("changeDate", function(ev){
 		// get the entered year
 		console.log(ev.date.getFullYear());
 		endYear = ev.date.getFullYear();
-		$('#startPicker').datepicker('setEndDate', (new Date(ev.date.getFullYear()-1, 01, 01, 0, 0, 0, 0)));
+		$('#startPicker').datepicker('setEndDate', (new Date(ev.date.getFullYear(), 01, 01, 0, 0, 0, 0)));
+}).keyup(function(e) { // reset end Year and startDate of start year if content of datepicker is cleared
+    if(e.keyCode == 8 || e.keyCode == 46) {
+		endYear = 0;
+       $('#startPicker').datepicker('setStartDate', (new Date(defaultEndYear, 01, 01, 0, 0, 0, 0)));
+	}
+ });
+
+	/*
+	button is triggered when start and/or end year were not specified
+	-> loads demo page with defaults for the missing values
+	*/
+	$('#continueDefaultTimeBtn').click(function() {
+		var currStartYear = startYear,
+			currEndEYear = endYear;
+		if (currStartYear == 0) {
+			currStartYear = 1960;
+		}
+		if (endYear == 0) {
+			currEndYear = 2016;
+		}
+		window.location.href = "demo.html?start="+currStartYear+"&end="+currEndYear+"&POV="+POV;
 	});
 
 });
@@ -70,6 +99,7 @@ var myApp = angular.module('POVEntry', [])
               $scope.autocompleteSelect = function(event, ui) {
 				console.log("autocomplete select was called");
                 $scope.POV = ui.item.value;
+				POV = $scope.POV;
                 //$scope.$apply( $scope.add );
                 
                 return false;
@@ -107,9 +137,19 @@ var myApp = angular.module('POVEntry', [])
 
              // adds the new tag to the array
             $scope.openDemo = function() {
-				if ((startYear == 0) || (endYear == 0)) {
+				if ((startYear == 0) && (endYear == 0)) {
+					openModal('bothMissing');
+				}
 					//TODO open warning dialogue (modal?) whether to continue with defaults
-					window.location.href = "demo.html?start=1960"+startYear+"&end=2016"+endYear+"&POV="+$scope.POV;
+					//console.log("open modal nonw called");
+					
+					//$($element).find('modal fade').modal('show');
+					//window.location.href = "demo.html?start=1960"+startYear+"&end=2016"+endYear+"&POV="+$scope.POV;
+				else if (startYear == 0) {
+					openModal('startMissing');
+				}
+				else if (endYear == 0) {
+					openModal('endMissing');
 				}
 				else {
 					window.location.href = "demo.html?start="+startYear+"&end="+endYear+"&POV="+$scope.POV;
@@ -134,6 +174,22 @@ var myApp = angular.module('POVEntry', [])
     $scope.allTags = [ 'Europese Unie', 'Interesting Term', 'World Peace', 'directive', 'edit', 'label', 'modal', 'close', 'button', 'grid', 'javascript', 'html', 'badge', 'dropdown'];
 	
 	});
+
+function openModal(state) {
+	if (state=="bothMissing") {
+		$('#myModal').find('p').html("You have not entered a timespan for the data.");
+		$('#myModal').find('#continueDefaultTimeBtn').html("Load data from complete time span (" + defaultStartYear + " - " + defaultEndYear + ")");
+	}
+	else if (state=="startMissing") {
+		$('#myModal').find('p').html("You have not entered a start year.");
+		$('#myModal').find('#continueDefaultTimeBtn').html("Load data from " + defaultStartYear + " until " + endYear);
+	}
+	else if (state=="endMissing") {
+		$('#myModal').find('p').html("You have not entered an end year.");
+		$('#myModal').find('#continueDefaultTimeBtn').html("Load data from " + startYear + " until " + defaultEndYear);
+	}
+	$('#myModal').modal('show'); 
+}
 
 
 
