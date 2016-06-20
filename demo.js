@@ -60,8 +60,7 @@ var m = [10, 30, 10, 30],//margins for tree inside svg
     i = 0,
     root;
 	
-var resultsAccordionHeight = h - $('#panelHeading').outerHeight() -20;
-//TODO additionally have to remove 20 because some padding otherwise causes an y-overflow of the page -> find out what it is and set padding to 0
+var resultsAccordionHeight = h - $('#panelHeading').outerHeight();
 $('#ResultsAccordion').attr("style", "overflow-y: auto; max-height: " + resultsAccordionHeight +"px");
 	
 console.log(m[3]);

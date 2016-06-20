@@ -141,6 +141,14 @@ path.link {
   border-radius: 4px;
   cursor: pointer;
 }
+
+/*
+remove bottom margin from side panel is necessary to have results list span whole page heigth 
+without getting horizontal scroll bar
+*/
+#sidePanel {
+	margin-bottom: 0px
+}
 /* styles for results list */ 
 
 .panel-group {
