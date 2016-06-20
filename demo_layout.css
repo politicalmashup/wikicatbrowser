@@ -186,3 +186,14 @@ without getting horizontal scroll bar
 svg {
     pointer-events: all;
 }
+
+/* styles for about dropout */
+.dropdown-menu {
+	padding-left:4px;
+	padding-right:4px;
+}
+
+.parterList {
+	list-style-type:none;
+	padding-left:2px;
+}
