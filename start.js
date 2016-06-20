@@ -140,11 +140,6 @@ var myApp = angular.module('POVEntry', [])
 				if ((startYear == 0) && (endYear == 0)) {
 					openModal('bothMissing');
 				}
-					//TODO open warning dialogue (modal?) whether to continue with defaults
-					//console.log("open modal nonw called");
-					
-					//$($element).find('modal fade').modal('show');
-					//window.location.href = "demo.html?start=1960"+startYear+"&end=2016"+endYear+"&POV="+$scope.POV;
 				else if (startYear == 0) {
 					openModal('startMissing');
 				}
