@@ -170,8 +170,25 @@ function update(source) {
 	   .attr("text-anchor", "start")
       .text(function(d) { return d.name; })
       .style("fill-opacity", 1e-6)
+	  // the following three lines of codes set the font size based on the length of the node text
+	 .style("font-size", "1px")
+	.each(getSize)
+	.style("font-size", function(d) { return d.scale + "px"; })
 	  .attr("class", "hyper").on("click", clack);
-	 
+
+// compute font size for node
+function getSize(d) {
+  var bbox = this.getBBox(),
+      cbbox = this.parentNode.getBBox(),
+      //scale = Math.min(cbbox.width/bbox.width, cbbox.height/bbox.height);
+	  scale = 220/bbox.width;
+	  console.log(bbox.width, scale);
+	  console.log("computed text length" + this.getComputedTextLength());
+	  console.log("d.scale")
+	  // set maximum font size to 18 px
+  d.scale = Math.min(18, scale);
+  
+}	  
 
   // Transition nodes to their new position.
   var nodeUpdate = node.transition()
@@ -341,13 +358,13 @@ function toggle(d) {
 	*/
 	function pathStrokeWidth(d) {
 		if (searchText != "") {
-			console.log("search text" + searchText + d.target.id)
+			//console.log("search text" + searchText + d.target.id)
 			//TODO query the importance of the target node and set stroke width accordingly
 			return "stroke-width: 10px";
 		}
 		else {
 			// no search text- take default stroke width
-			console.log("no search text" + d.target.id)
+			//console.log("no search text" + d.target.id)
 			return "stroke-width: 2px";
 		}
 	}
