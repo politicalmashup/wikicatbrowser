@@ -328,7 +328,7 @@ function toggle(d) {
 			n.links.forEach(function (l) {
 				//console.log("Add a list entry" + l.name);
 				var listEntry = $('<div />')
-					.attr("style", "list-group-item");
+					.attr("class", "list-group-item");
 				var listEntryLink = $('<a />')
 				//TODO give some unique ids- don't need IDs?
 				//.attr("id", l.name)
