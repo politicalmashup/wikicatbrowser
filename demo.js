@@ -41,15 +41,15 @@ $(document).ready(function(){
         
       });
 
-	$('.mini-submenu').on('click',function(){		
-        $(this).next('.panel').toggle('slide');
-        $('.mini-submenu').hide();
+	$('.mini-submenu').on('click',function(){
+		openSidePanel();
 	})
+	// opens the sidePanel 
+	function openSidePanel() {
+		$('#sidePanel').toggle('slide', {direction: 'right'});
+        $('.mini-submenu').hide();
+	} 
 
-	
-	
-	//console.log($('#ResultsAccordion')[0].height());
-	//console.log($('#ResultsAccordion')[0].max-height());
 	
 /**** draw the tree **/	
 var m = [10, 30, 10, 30],//margins for tree inside svg
@@ -180,13 +180,10 @@ function update(source) {
 function getSize(d) {
   var bbox = this.getBBox(),
       cbbox = this.parentNode.getBBox(),
-      //scale = Math.min(cbbox.width/bbox.width, cbbox.height/bbox.height);
+      //assume 220 as max distance between 2 nodes
 	  scale = 220/bbox.width;
-	  console.log(bbox.width, scale);
-	  console.log("computed text length" + this.getComputedTextLength());
-	  console.log("d.scale")
-	  // set maximum font size to 18 px
-  d.scale = Math.min(18, scale);
+	  // set maximum font size to 18 px and min font size to 8 px
+  d.scale = Math.max(Math.min(18, scale), 8);
   
 }	  
 
@@ -350,6 +347,12 @@ function toggle(d) {
 		// increment collapsible ID
 		id++;
 		});
+		
+		// if the side panel was collapsed, open it
+		if ( $("#sidePanel" ).is( ":hidden" )) {
+			openSidePanel();
+		};
+		
 	}
 	
 	/*
