@@ -1,4 +1,5 @@
 $(document).ready(function(){
+	queryElasticsearc()
 	// *** get arguments from url ****
 	var urlParam = function(name, w){
     w = w || window;
@@ -375,11 +376,16 @@ function toggle(d) {
 
 //TODO
 function queryElasticsearc() {
-	
-	var elasticsearch = require('elasticsearch');
+
+/*	
+var elasticsearch = require('elasticsearch');
 var client = new elasticsearch.Client({
   host: 'localhost:9200',
   log: 'trace'
+});*/
+
+var client = new $.es.Client({
+  hosts: 'localhost:9200'
 });
 
 client.ping({
