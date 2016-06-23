@@ -10,8 +10,10 @@ $(document).ready(function(){
 	/*
 	set important parameters and defaults
 	*/
-	var startYear =  urlParam('start') != '' ?  urlParam('start') : "1960";
-	var endYear = urlParam('end') != '' ?  urlParam('end') : "2015";
+	var	defaultStartYear=1994,
+		defaultEndYear=2013;
+	var startYear =  urlParam('start') != '' ?  urlParam('start') : defaultStartYear;
+	var endYear = urlParam('end') != '' ?  urlParam('end') : defaultEndYear;
 	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese Unie";
 	var searchText = "";
 	console.log("Parameters: start: "+ startYear + " end: "+ endYear + " POV: " + POV);
