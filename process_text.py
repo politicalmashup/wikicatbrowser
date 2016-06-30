@@ -1,17 +1,20 @@
 """
+PROCESS XML FILE TO EXTRACT RELEVANT INFO
+
+Usage: called by parse_folder.py
 
 """
 
 import bs4
 import lxml
-from elasticsearch import Elasticsearch
 import json
 
 def process_speeches(xml_file):
     """
+    Processes individual xml files to extract relevant information of speeches
 
     :param xml_file: path to xml file
-    :return:
+    :return: list of dictionaries containing relevant information of speeches in xml file
     """
 
     xml_doc = open(xml_file, 'r')
@@ -26,9 +29,6 @@ def process_speeches(xml_file):
     title = soup.title.string.lstrip().rstrip()
 
     speeches = soup.find_all('speech')
-
-    # INDEX SPEECHES
-
     dict_list = []
 
     i = 1
@@ -95,9 +95,11 @@ def process_speeches(xml_file):
 
 def process_entities(dict_list):
     """
+    Turns list of dictionaries containing speech info into list of dictionaries containing
+    info of entities, in order to facilitate indexing on entities as well
 
-    :param dictlist:
-    :return:
+    :param dict_list: list of dictionaries containing relevant information of speeches in xml file
+    :return: list of dictionaries containing relevant information of entities in xml file
     """
 
     dict_entities={}

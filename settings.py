@@ -1,3 +1,7 @@
+"""
+Elasticsearch settings
+"""
+
 settings_speeches = {
       "settings": {
         "analysis": {

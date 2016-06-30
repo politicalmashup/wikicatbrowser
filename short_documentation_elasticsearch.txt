@@ -1,0 +1,64 @@
+
+SHORT DOCUMENTATION
+
+- to check if node is working:
+
+curl -XGET 'http://localhost:9200/'
+
+- to upload files to server:
+
+scp -r [location folder at local computer] msmul@rijsbergen.hum.uva.nl:/export/dat2/mdehghani/home/msmul/
+
+E.g.:
+
+scp -r /Users/Mathijs/Documents/School/MoL/IR Project/elastic-py/test-folder-small msmul@rijsbergen.hum.uva.nl:/export/dat2/mdehghani/home/msmul/
+
+- to process and index speeches and entities of xml files in a folder:
+
+python parse_folder.py --xml-directory [folder containing xml files] --process-directory [folder where to write processing files, location not important]
+
+E.g.:
+
+python parse_folder.py --xml-directory /home/msmul/test-upload/test-folder-small --process-directory /home/msmul/test-upload/
+
+- to query text of speeches:
+
+curl -XGET 'http://localhost:9200/speech_index/speeches/_search?pretty=true' -d '{"query" : {"match" : {"speech" : “query_term”}}}’
+
+E.g.:
+
+curl -XGET 'http://localhost:9200/speech_index/speeches/_search?pretty=true' -d '{"query": {"match": {"speech": "luiaard"}}}'
+
+- to specify number of results (size) + only display title, date and speech_id:
+
+curl -XGET 'http://localhost:9200/speech_index/speeches/_search?pretty=true&size=1&fields=title,date,speech_id' -d '{"query": {"match": {"speech": "minister"}}}'
+
+The “size” parameter specifies how many results are shown, so setting “size=x” will show x results. The “fields” parameter specifies which fields are shown, so setting “fields=speech_id” will only return speech_id’s, “fields=title,date” will only show title + date etc. 
+
+- to filter on date range:
+
+curl -XGET 'http://localhost:9200/speech_index/speeches/_search?pretty&fields=speech_id&size=1' -d '{"query": {"filtered": {"query": {"match": {"speech": “query_term”}}, "filter": {"range": {"date": {"gte": “earliest_date”, "lte": “latest_date”}}}}}}’
+
+E.g.:
+
+curl -XGET 'http://localhost:9200/speech_index/speeches/_search?pretty&fields=speech_id&size=10' -d '{"query": {"filtered": {"query": {"match": {"speech": "minister"}}, "filter": {"range": {"date": {"gte": "1993-01-01", "lte": "1996-01-01"}}}}}}'
+
+In the url part of this query the fields and size parameters can still be changed. Query term and date range are in the separate json part following ‘-d’. 
+
+- to query speech id:
+
+curl -XGET 'http://localhost:9200/speech_index/speeches/_search?pretty=true' -d '{"query": {"match_phrase": {"speech_id": “speech_id”}}}’
+
+E.g.:
+
+curl -XGET 'http://localhost:9200/speech_index/speeches/_search?pretty=true' -d '{"query": {"match_phrase": {"speech_id": "nl.proc.ob.d.h-ek-19951996-12-411-428.1.8.1"}}}'
+
+Here again fields and size parameters can be changed in the url part by just adding them as in the above. 
+
+- to query entity id:
+
+curl -XGET 'http://localhost:9200/entity_index/entities/_search?pretty=true' -d '{"query": {"match": {"url": “entity_id"}}}'
+
+Here, “entity_id” is only the last (informative) part of the DBpedia url, as in:
+
+curl -XGET 'http://localhost:9200/entity_index/entities/_search?pretty=true' -d '{"query": {"match": {"url": "Luiaards"}}}'
