@@ -6,27 +6,30 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ExPoSe</title>
 
-<!-- load the d3.js library -->	
-<script src="http://d3js.org/d3.v3.min.js"></script>
+ <!-- important to load angular before jqery/ datepicker, otherwise conflicts-->
+    <!-- Angular Material Dependencies -->
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular-animate.min.js"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.3.15/angular-aria.min.js"></script>
 
-<!-- important to load angular before jqery/ datepicker, otherwise conflicts-->
-<script src="http://ajax.googleapis.com/ajax/libs/angularjs/1.4.8/angular.min.js"></script>
-  <script src="http://ajax.googleapis.com/ajax/libs/angularjs/1.5.3/angular-animate.min.js"></script>
-  <script src="http://ajax.googleapis.com/ajax/libs/angularjs/1.5.3/angular-aria.min.js"></script>
-  <script src="http://ajax.googleapis.com/ajax/libs/angularjs/1.5.3/angular-messages.min.js"></script>
-
- <!-- Angular Material Library -->
-<script src="http://ajax.googleapis.com/ajax/libs/angular_material/1.1.0-rc2/angular-material.min.js"></script>
+	<script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.5/angular-messages.min.js"> </script>
+	<script src="https://s3-us-west-2.amazonaws.com/s.cdpn.io/t-114/svg-assets-cache.js"></script>
+	
+    <!-- Angular Material Javascript now available via Google CDN; version 1.0.7 used here -->
+   <!-- <script src="https://ajax.googleapis.com/ajax/libs/angular_material/1.0.7/angular-material.min.js"></script>-->
+	<script src="https://cdn.gitcdn.link/cdn/angular/bower-material/v1.1.0-rc.5/angular-material.js"></script>
 
 <!-- jQuery library -->
 <script src="//ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js"></script>
 <script src="//ajax.googleapis.com/ajax/libs/jqueryui/1/jquery-ui.min.js"></script>
 
 <!-- bootstrap js -->
-<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
- 
- <!-- own code -->
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>	
+	
+	
+	
 <script src="start.js"></script>
+
 
 <!-- CSS -->
 <!-- Bootstrap core CSS -->
@@ -41,10 +44,16 @@
 <script src="bootstrap-datepicker.min.js"></script>
 
 <!-- Custom layout -->
-<link href="startLayout.css" rel="stylesheet">
+<link rel="stylesheet" href="startLayout.css" rel="stylesheet">
 
 <!-- Custom styles for shared elements in all pages (footer, about) -->
-<link href="sharedLayout.css" rel="stylesheet">
+<link rel="stylesheet" href="sharedLayout.css" rel="stylesheet">
+
+
+
+<link rel="stylesheet" href="https://cdn.gitcdn.link/cdn/angular/bower-material/v1.1.0-rc.5/angular-material.css"></link>
+<link rel="stylesheet" href="https://material.angularjs.org/1.1.0-rc.5/docs.css"></link>
+<!--<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,400italic">-->
 
  </head>
  <body>
@@ -117,25 +126,45 @@
 			</div>
 		</div>
 		</form>
-		
-		<div class="input-group col-xs-5 col-md-5">
-		<form class="form-inline">
-
-			</form>
-		</div>
 		</div>
 		</div>
 			<!-- POV search box -->
-			<div ng-app="POVEntry">
-				<form class="form-inline" role="search" id="search-input">
-				<h4>Enter a point of view from which you want to explore the data</h4>
-					<div class="input-group col-xs-6 col-md-6"  ng-controller="POVEntryControl">
-					<tag-manager tags="tags" autocomplete="allTags">
-					</tag-manager>
-					</div>
-				</form>
-					<!-- Modal -->
-<div id="myModal" class="modal fade" role="dialog">
+		<!-- TODO: set width-->
+		
+<div ng-app="POVInput" ng-controller="POVInputCtrl as ctrl" id="autocompleteGroup">
+<h4>Enter a point of view from which you want to explore the data</h4>
+	  <form class="col-md-6" ng-submit="submit()" id="autocompleteForm">
+        <md-autocomplete
+			id="autocomplete"
+            md-selected-item="ctrl.selectedItem"
+            md-search-text="ctrl.searchText"
+            md-items="item in ctrl.querySearch(ctrl.searchText)"
+            md-item-text="item.display"
+            md-min-length="0"
+			md-search-text-change="ctrl.searchTextChange(ctrl.searchText)"
+			md-selected-item-change="ctrl.selectedItemChange(item)"
+			md-select-on-match="true"
+            placeholder="Europese Unie">
+          <md-item-template>
+            <span md-highlight-text="ctrl.searchText" md-highlight-flags="^i">{{item.display}}</span>
+          </md-item-template>
+          <md-not-found>
+            No states matching "{{ctrl.searchText}}" were found.
+          </md-not-found>
+        </md-autocomplete>
+
+      </form>
+		  			  	<!-- TODO place search button-->
+		<span class="button">
+			<a class="btn btn-info active btn-lg" ng-click="submit()" id="searchButton">
+			<span class="glyphicon glyphicon-search"></span>
+			</a>
+		</span>
+		
+</div>
+
+<!-- Modal for continuation with default-->
+<div id="continueModal" class="modal fade" role="dialog">
   <div class="modal-dialog">
 
     <!-- Modal content-->
@@ -155,7 +184,23 @@
 
   </div>
  </div>
-			</div>
+ <!-- Modal for POV + time missing information -->
+ <div id="missingInfoModal" class="modal fade" role="dialog">
+  <div class="modal-dialog">
+
+    <!-- Modal content-->
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal">&times;</button>
+        <h4 class="modal-title">Missing information</h4>
+      </div>
+      <div class="modal-body" id="modalBody">
+	  <p></p>
+      </div>
+    </div>
+
+  </div>
+ </div>
 		</div>
 	</div><!-- end of row, is needed that footer has line before it-->
 

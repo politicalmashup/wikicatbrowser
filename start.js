@@ -71,7 +71,7 @@ $('#endPicker').datepicker(
 		POV, only end time
 		*/
 		var currStartYear = startYear,
-			currEndEYear = endYear;
+			currEndYear = endYear;
 		if (currStartYear == 0) {
 			currStartYear = defaultStartYear;
 		}
@@ -84,131 +84,150 @@ $('#endPicker').datepicker(
 });
 
 
-var myApp = angular.module('POVEntry', [])
-.directive('tagManager', function() {
-    return {
-        restrict: 'E',
-        scope: {
-          tags: '=',
-          autocomplete: '=autocomplete'
-        },
-		template: '<div class="input-group"><input type="text" class="form-control" placeholder="Europese Unie" ng-model="POV"/> ' +
-            '<span class="input-group-btn"><a class="btn btn-info active" ng-click="openDemo()">'+
-			'<span class="glyphicon glyphicon-search"></span></a></span></div>',
-        link: function ( $scope, $element ) {
-            
-      		var input = angular.element($element).find('input');
-			//TODO somehow the autocomplete only starts if a first letter was entered for the first time, not if nothing is entered
-			// after something has been entered and the box is cleared again, autocomplete also starts from the empty box
-			//TODO also autocomplete only accepts text that is selected via select and not just entered
-      		// setup autocomplete
-      		if ($scope.autocomplete) {
-              $scope.autocompleteFocus = function(event, ui) {
-				console.log("autocomplete was called");
-                input.val(ui.item.value);
-                return false;
-              };
-              $scope.autocompleteSelect = function(event, ui) {
-				console.log("autocomplete select was called");
-                $scope.POV = ui.item.value;
-				POV = $scope.POV;
-                //$scope.$apply( $scope.add );
-                
-                return false;
-              };
-              $($element).find('input').autocomplete({
-                    minLength: 0,
-                    source: function(request, response) {
-                      var item;
-                      return response((function() {
-                        var _i, _len, _ref, _results;
-                        _ref = $scope.autocomplete;
-                        _results = [];
-                        for (_i = 0, _len = _ref.length; _i < _len; _i++) {
-                          item = _ref[_i];
-                          if (item.toLowerCase().indexOf(request.term.toLowerCase()) !== -1) {
-                            _results.push(item);
-                          }
-                        }
-                        return _results;
-                      })());
-                    },
-                    focus: (function(_this) {
-                      return function(event, ui) {
-                        return $scope.autocompleteFocus(event, ui);
-                      };
-                    })(this),
-                    select: (function(_this) {
-                      return function(event, ui) {
-                        return $scope.autocompleteSelect(event, ui);
-                      };
-                    })(this)
-                  });
-            }	
-                  
+ var POVInput = angular.module('POVInput', ['ngMaterial', 'ngMessages', 'material.svgAssetsCache'])
+    .controller('POVInputCtrl', DialogCtrl);
 
-             // adds the new tag to the array
-            $scope.openDemo = function() {
-				if (POV == "") {
-					openModal('POVMissing');
+  function DialogCtrl($q, $scope) {
+    var self = this;
+	//self.parent =  angular.element(document.body);
+    // list of `state` value/display objects
+    self.states = loadAll();
+    self.querySearch = querySearch;
+	self.selectedItemChange = selectedItemChange;
+    self.searchTextChange = searchTextChange;
+
+    // ******************************
+    // Template methods
+    // ******************************
+
+	/*
+    self.cancel = function($event) {
+      $mdDialog.cancel();
+    };
+    self.finish = function($event) {
+      $mdDialog.hide();
+    };
+*/
+	 $scope.submit = function() {
+		openDemo();
+	}
+    // ******************************
+    // Internal methods
+    // ******************************
+
+    /**
+     * Search for states... use $timeout to simulate
+     * remote dataservice call.
+     */
+    function querySearch(query) {
+      return query ? self.states.filter(createFilterFor(query)) : self.states;
+    }
+	
+	function searchTextChange(text) {
+        console.log('Text changed to ' + text);
+    }
+
+    function selectedItemChange(item) {
+		if (typeof item == 'undefined') {
+			console.log("undefined");
+			POV = "";
+		}
+		else {
+			console.log('Item changed to ' + item.display);
+			POV = item.display;
+		}
+        //self.selectedItem3 = item;
+        
+    }
+
+    /**
+     * Build `states` list of key/value pairs
+     */
+    function loadAll() {
+      var allStates = 'Europese Unie, World Peace, Some search term';
+
+	// splits with comma
+      return allStates.split(/, +/g).map(function(state) {
+        return {
+          value: state.toLowerCase(),
+          display: state
+        };
+      });
+    }
+
+    /**
+     * Create filter function for a query string
+     */
+    function createFilterFor(query) {
+      var lowercaseQuery = angular.lowercase(query);
+
+      return function filterFn(state) {
+        return (state.value.indexOf(lowercaseQuery) === 0);
+      };
+
+    }
+  }
+
+function openContinueModal(state) {
+	if (state=="POVMissing") {
+		$('#continueModal').find('p').html("You have not entered a point of view for the data.");
+		$('#continueModal').find('#continueDefault').html("Load data from point of view \""+ defaultPOV +"\"");
+	}
+	else if (state=="bothMissing") {
+		$('#continueModal').find('p').html("You have not entered a timespan for the data.");
+		$('#continueModal').find('#continueDefault').html("Load data from complete time span (" + defaultStartYear + " - " + defaultEndYear + ")");
+	}
+	else if (state=="startMissing") {
+		$('#continueModal').find('p').html("You have not entered a start year.");
+		$('#continueModal').find('#continueDefault').html("Load data from " + defaultStartYear + " until " + endYear);
+	}
+	else if (state=="endMissing") {
+		$('continueModal').find('p').html("You have not entered an end year.");
+		$('#continueModal').find('#continueDefault').html("Load data from " + startYear + " until " + defaultEndYear);
+	}
+	$('#continueModal').modal('show'); 
+}
+
+function openMissingInfoModal(state) {
+		if (state=="POVStartMissing") {
+		$('#missingInfoModal').find('p').html("Please provide a point of view and an end year to explore the data.");
+	}
+	else if (state=="POVEndMissing") {
+		$('#missingInfoModal').find('p').html("Please provide a point of view and a start year to explore the data.");
+	}
+	else if (state=="allMissing") {
+		$('#missingInfoModal').find('p').html("Please provide a point of view and a daterange to explore the data.");
+	}
+	$('#missingInfoModal').modal('show'); 
+}
+
+function openDemo() {
+	// too much missing info, no default loading possible
+		if ((POV == "") && (startYear == 0) && (endYear == 0)) {
+			openMissingInfoModal("allMissing");
+		}
+		else if ((POV == "") && (endYear == 0)) {
+			openMissingInfoModal("POVEndMissing");
+		}
+		else if ((POV == "") && (startYear == 0)) {
+			openMissingInfoModal("POVStartMissing");
+		}
+		// propose to load with defaults
+		else if (POV == "") {
+					openContinueModal('POVMissing');
 				}
 				else if ((startYear == 0) && (endYear == 0)) {
-					openModal('bothMissing');
+					openContinueModal('bothMissing');
 				}
 				else if (startYear == 0) {
-					openModal('startMissing');
+					openContinueModal('startMissing');
 				}
 				else if (endYear == 0) {
-					openModal('endMissing');
+					openContinueModal('endMissing');
 				}
 				else {
 					window.location.href = "demo.html?start="+startYear+"&end="+endYear+"&POV="+$scope.POV;
 				}
-            };
-            
-            
-            // capture keypresses
-            input.bind( 'keypress', function ( event ) {
-                // enter was pressed
-                if ( event.keyCode == 13 ) {
-					// very important, otherwise page is reloaded!
-					event.preventDefault();
-                    $scope.$apply( $scope.openDemo );
-                }
-				//TODO does not work yet
-				// reset POV if field is cleared
-				else if (event.keyCode == 8  || event.keyCode == 46 ) {
-					POV = "";
-					console.log(POV);
-				}
-            });
-        }
-    };
-})
-
-.controller('POVEntryControl', function ( $scope ) {
-    $scope.allTags = [ 'Europese Unie', 'Interesting Term', 'World Peace', 'directive', 'edit', 'label', 'modal', 'close', 'button', 'grid', 'javascript', 'html', 'badge', 'dropdown'];
-	
-	});
-
-function openModal(state) {
-	if (state=="POVMissing") {
-		$('#myModal').find('p').html("You have not entered a point of view for the data.");
-		$('#myModal').find('#continueDefault').html("Load data from point of view \""+ defaultPOV +"\"");
-	}
-	else if (state=="bothMissing") {
-		$('#myModal').find('p').html("You have not entered a timespan for the data.");
-		$('#myModal').find('#continueDefault').html("Load data from complete time span (" + defaultStartYear + " - " + defaultEndYear + ")");
-	}
-	else if (state=="startMissing") {
-		$('#myModal').find('p').html("You have not entered a start year.");
-		$('#myModal').find('#continueDefault').html("Load data from " + defaultStartYear + " until " + endYear);
-	}
-	else if (state=="endMissing") {
-		$('#myModal').find('p').html("You have not entered an end year.");
-		$('#myModal').find('#continueDefault').html("Load data from " + startYear + " until " + defaultEndYear);
-	}
-	$('#myModal').modal('show'); 
 }
 
 
