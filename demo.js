@@ -1,4 +1,22 @@
 $(document).ready(function(){
+
+// test request to flask
+	 $.ajax(
+    {
+        type: 'GET',
+        url: 'http://u027720.hum.uva.nl:8080/flask/dosearch?query=minister',
+        success: function(data)
+        {
+            alert('Success');
+		console.log(data);
+        },
+        error: function(XMLHttpRequest, textStatus, errorThrown)
+        {
+            alert('Failure');
+
+        }
+    });
+	
 	// *** get arguments from url ****
 	var urlParam = function(name, w){
     w = w || window;
@@ -90,7 +108,6 @@ var vis = d3.select("#treeContainer").append("svg:svg")
 	//necessary so that zoom knows where to zoom and unzoom from
 	zm.translate([m[3],  h/2]);
 	
-
 d3.json("flare.json", function(json) {
   treeData = json;
   root = treeData[0];
@@ -372,42 +389,3 @@ function toggle(d) {
 		}
 	}
 });
-
-//TODO
-function queryElasticsearc() {
-	
-	var elasticsearch = require('elasticsearch');
-var client = new elasticsearch.Client({
-  host: 'localhost:9200',
-  log: 'trace'
-});
-
-client.ping({
-  requestTimeout: 30000,
-
-  // undocumented params are appended to the query string
-  hello: "elasticsearch"
-}, function (error) {
-  if (error) {
-    console.error('elasticsearch cluster is down!');
-  } else {
-    console.log('All is well');
-  }
-});
-
-client.search({
-  index: 'speech_index',
-  type: 'speeches',
-  body: {
-    query: {
-      match: {
-        speech: 'minister'
-      }
-    }
-  }
-}).then(function (resp) {
-    var hits = resp.hits.hits;
-}, function (err) {
-    console.trace(err.message);
-});
-};
