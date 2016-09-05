@@ -1,4 +1,5 @@
 $(document).ready(function(){
+<<<<<<< HEAD
 
 // test request to flask
 	 $.ajax(
@@ -17,6 +18,9 @@ $(document).ready(function(){
         }
     });
 	
+=======
+	queryElasticsearc()
+>>>>>>> 7792731901dc71c1d925cc750683aadfb71014d5
 	// *** get arguments from url ****
 	var urlParam = function(name, w){
     w = w || window;
@@ -389,3 +393,50 @@ function toggle(d) {
 		}
 	}
 });
+<<<<<<< HEAD
+=======
+
+//TODO
+function queryElasticsearc() {
+
+/*	
+var elasticsearch = require('elasticsearch');
+var client = new elasticsearch.Client({
+  host: 'localhost:9200',
+  log: 'trace'
+});*/
+
+var client = new $.es.Client({
+  hosts: 'localhost:9200'
+});
+
+client.ping({
+  requestTimeout: 30000,
+
+  // undocumented params are appended to the query string
+  hello: "elasticsearch"
+}, function (error) {
+  if (error) {
+    console.error('elasticsearch cluster is down!');
+  } else {
+    console.log('All is well');
+  }
+});
+
+client.search({
+  index: 'speech_index',
+  type: 'speeches',
+  body: {
+    query: {
+      match: {
+        speech: 'minister'
+      }
+    }
+  }
+}).then(function (resp) {
+    var hits = resp.hits.hits;
+}, function (err) {
+    console.trace(err.message);
+});
+};
+>>>>>>> 7792731901dc71c1d925cc750683aadfb71014d5
