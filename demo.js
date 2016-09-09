@@ -95,13 +95,16 @@ var vis = d3.select("#treeContainer").append("svg:svg")
 	zm.translate([m[3],  h/2]);
 
 //TODO put search here
+d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(json) {
 //d3.json("http://u027720.hum.uva.nl:8080/flask/getsubnodes?catid="+POV, function(json) {
-d3.json("miniFlare.json", function(json) {
-  treeData = json;
-	console.log("treeData");
-	console.log(treeData);
+//d3.json("miniFlare.json", function(json) {
+  //treeData = json;
+//	console.log("treeData");
+//	console.log(treeData);
 
-  root = treeData[0];
+  //root = treeData[0];
+//	console.log(treeData[0]);
+	root = json;
   root.x0 = h / 2;
   root.y0 = 0;
 
@@ -126,37 +129,17 @@ d3.json("miniFlare.json", function(json) {
 });
 
 function update(source) {
-	console.log("update called")
-	console.log(source)
-
-	
-$.when(getChildren(source.id)).done(function(newChildren){
-	console.log("new children");
-	console.log(newChildren);
-
   var duration = d3.event && d3.event.altKey ? 5000 : 500;
 
   // Compute the new tree layout.
-  // reverse makes that the leaves come first and the root is last
   var nodes = tree.nodes(root).reverse();
-	console.log("nodes");
-	console.log(nodes);
 
   // Normalize for fixed-depth.
-  newChildren.forEach(function (d) {d.depth = source.depth+1; });
-  
-  
   nodes.forEach(function(d) { d.y = d.depth * 200; });
-  
-  newChildren.forEach(function(d) { d.y = d.depth * 200; });
-  
-  console.log("new children with depth");
-  console.log(newChildren);
 
   // Update the nodes…
   var node = vis.selectAll("g.node")
       .data(nodes, function(d) { return d.id || (d.id = ++i); });
-	  //.data(newChildren, function(d) { return d.id || (d.id = ++i); });
 
   // Enter any new nodes at the parent's previous position.
   var nodeEnter = node.enter().append("svg:g")
@@ -164,7 +147,14 @@ $.when(getChildren(source.id)).done(function(newChildren){
       .attr("transform", function(d) { return "translate(" + source.y0 + "," + source.x0 + ")"; })
 	  ;
 
-	console.log("new nodes entered");
+	// path specifications for the node shapes
+	/*function circle(d) {// radius = d.value, center = 0
+		return "M 0, 0 m -" + d.value + ", 0 a " + d.value + "," + d.value + " 0 1,0 " + d.value*2 + ",0 a " + d.value + "," + d.value +" 0 1,0 -" + d.value*2 + ", 0";
+	}
+	
+	function square(d) {// side length = d.value, center = 0
+		return "M -" +d.value +" 0 v " + d.value + " h " + 2*d.value + " v -" + 2*d.value + " h -"+ 2*d.value + " Z";
+	}*/
 
 	// shape of the nodes
   nodeEnter.append("path")
@@ -172,7 +162,12 @@ $.when(getChildren(source.id)).done(function(newChildren){
 	  // don't know what is the difference between these two variants: 
 	  //.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); });
 	  //.on("click", function(d) { toggle(d); update(d); });	  	  
-	.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); })
+	//.attr("class", "hyper").on("click", function(d) { (d.type == "non-terminal") ? toggle(d); update(d);})
+	//TODO need toggle d AND update d?
+	.attr("class", "hyper").on("click", function (d) { 
+			if (d.type == "non-terminal") {
+				toggle(d); update(d);
+			}})
 	.attr("d", 
 	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
 		function(d) { return (d.type == "non-terminal") ?  circle(d) : square(d); })
@@ -180,15 +175,23 @@ $.when(getChildren(source.id)).done(function(newChildren){
 	//TODO later on remove stroke, but have noes with white color now
 	.style("stroke", "lightsteelblue")
 	// only have pointer cursor for inner nodes, leaf nodes cannot be expanded further
-	//.style("cursor", function (d) {return d.children || d._children ? "pointer" : "default";})
-	.style("cursor", function (d) {return (d.type == "non-terminal") ?  "pointer" : "default"; })
+	.style("cursor", function (d) {return (d.type == "non-terminal") ? "pointer" : "default";})
     //.call(force.drag)
 	;
+	
+	
+	
+	function toggleAndUpdate(d) {
+		toggle(d);
+		update(d);
+	}
+	
+	function doNothing() {}
 
-	// text of the nodes
   nodeEnter.append("svg:text")
 		// if text of inner nodes is to displayed left, return negative value for inner nodes
-      .attr("x", function(d) { return d.importance +2; })
+		//TODO replace d.importance with side length of box!
+      .attr("x", function(d) { console.log(d); return getWidth(d) +2; })
       .attr("dy", ".35em")
 	  //TODO maybe anchor all at the start
       //.attr("text-anchor", function(d) { return d.children || d._children ? "end" : "start"; })
@@ -224,8 +227,6 @@ function getSize(d) {
 
   nodeUpdate.select("text")
       .style("fill-opacity", 1);
-	  
-console.log("transitioned nodse to new position");
 
   // Transition exiting nodes to the parent's new position.
   var nodeExit = node.exit().transition()
@@ -238,8 +239,6 @@ console.log("transitioned nodse to new position");
 
   nodeExit.select("text")
       .style("fill-opacity", 1e-6);
-	  
-	  console.log("removed old nodes");
 
   // Update the links…
   var link = vis.selectAll("path.link")
@@ -258,8 +257,6 @@ console.log("transitioned nodse to new position");
     .transition()
       .duration(duration)
       .attr("d", diagonal);
-	  
-	  console.log("added new links");
 
 	// set style according to importance of the target node for search term
 	// do not do this in link.enter() because style has to affect all links, not only newly entered ones
@@ -279,26 +276,21 @@ console.log("transitioned nodse to new position");
 	  .attr("style", function(d) {return pathStrokeWidth(d);})
       .remove();
 
-	  console.log("removed old links");
-	  
   // Stash the old positions for transition.
   nodes.forEach(function(d) {
     d.x0 = d.x;
     d.y0 = d.y;
   });
-  
-  console.log("stashed old positions");
- }); 
  
  
  	// path specifications for the node shapes
 	function circle(d) {// radius = d.importance, center = 0
-		radius = d.importance *Math.pow(10,1)*5;
+		radius = getWidth(d)/2;
 		return "M 0, 0 m -" + radius + ", 0 a " + radius + "," + radius + " 0 1,0 " + radius*2 + ",0 a " + radius + "," + radius +" 0 1,0 -" + radius*2 + ", 0";
 	}
 	
 	function square(d) {// side length = d.importance, center = 0
-		sideLength = d.importance*Math.pow(10,1)*5;
+		sideLength = getWidth(d)/2;
 		return "M -" +sideLength +" 0 v " + sideLength + " h " + 2*sideLength + " v -" + 2*sideLength + " h -"+ 2*sideLength + " Z";
 	}
 	
@@ -306,6 +298,12 @@ console.log("transitioned nodse to new position");
 	function color(d) {
 		//TODO should depend on d.recency
 		return "#ff0000";
+	}
+	
+	function getWidth(d) {
+		//TODO do sth. with d.importance
+		return 20;
+		
 	}
  
  
@@ -356,6 +354,20 @@ function redraw() {
 
 // Toggle children.
 function toggle(d) {
+	console.log("toggle d");
+	console.log(d);
+	// only retrieve children if we haven't already
+	if (!d.children || d._children) {
+	$.when(getChildren(d.name.replace(/ /g, "_"))).done(function(newChildren){
+		console.log("new children");
+		console.log(newChildren); //TODO was addtheseJson.children
+		// retrieve children
+		//$.getJSON(addthese.json, function(addTheseJSON) {
+		var newnodes = tree.nodes(newChildren).reverse();
+		d.children = newnodes[0];
+		update(d);
+	});
+	}
 	//console.log(d.name);
   if (d.children) {
     d._children = d.children;
@@ -480,6 +492,7 @@ function toggle(d) {
 		//console.log(d.target.id);
 		var strokeWidth = 1;
 		if (searchText != "") {
+			console.log("performed search");
 			$.when(getSearchScores(searchText, d.target.id)).done(function(score){
 				//console.log(score.score);
 				if (score.score > 0) {
