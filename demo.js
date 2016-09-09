@@ -10,13 +10,15 @@ $(document).ready(function(){
 	/*
 	set important parameters and defaults
 	*/
+/*
 	var	defaultStartYear=1994,
 		defaultEndYear=2013;
 	var startYear =  urlParam('start') != '' ?  urlParam('start') : defaultStartYear;
 	var endYear = urlParam('end') != '' ?  urlParam('end') : defaultEndYear;
-	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese Unie";
+*/
+	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese_Unie";
 	var searchText = "";
-	console.log("Parameters: start: "+ startYear + " end: "+ endYear + " POV: " + POV);
+	console.log("Parameters: POV: " + POV);
 	
 	
 	// ***** process user input from search text entry box ****
@@ -91,10 +93,14 @@ var vis = d3.select("#treeContainer").append("svg:svg")
 
 	//necessary so that zoom knows where to zoom and unzoom from
 	zm.translate([m[3],  h/2]);
-	
 
-d3.json("flare.json", function(json) {
+//TODO put search here
+//d3.json("http://u027720.hum.uva.nl:8080/flask/getsubnodes?catid="+POV, function(json) {
+d3.json("miniFlare.json", function(json) {
   treeData = json;
+	console.log("treeData");
+	console.log(treeData);
+
   root = treeData[0];
   root.x0 = h / 2;
   root.y0 = 0;
@@ -107,28 +113,50 @@ d3.json("flare.json", function(json) {
   }
 
   // Initialize the display to show a few nodes.
-  console.log(root.children);
-  root.children.forEach(toggleAll);
+  //console.log(root.children);
+  // TODO reintroduce
+  //root.children.forEach(toggleAll);
   //toggle(root.children[1]);
   //toggle(root.children[1].children[2]);
   //toggle(root.children[9]);
   //toggle(root.children[9].children[0]);
 
   update(root);
+
 });
 
 function update(source) {
+	console.log("update called")
+	console.log(source)
+
+	
+$.when(getChildren(source.id)).done(function(newChildren){
+	console.log("new children");
+	console.log(newChildren);
+
   var duration = d3.event && d3.event.altKey ? 5000 : 500;
 
   // Compute the new tree layout.
+  // reverse makes that the leaves come first and the root is last
   var nodes = tree.nodes(root).reverse();
+	console.log("nodes");
+	console.log(nodes);
 
   // Normalize for fixed-depth.
+  newChildren.forEach(function (d) {d.depth = source.depth+1; });
+  
+  
   nodes.forEach(function(d) { d.y = d.depth * 200; });
+  
+  newChildren.forEach(function(d) { d.y = d.depth * 200; });
+  
+  console.log("new children with depth");
+  console.log(newChildren);
 
   // Update the nodes…
   var node = vis.selectAll("g.node")
       .data(nodes, function(d) { return d.id || (d.id = ++i); });
+	  //.data(newChildren, function(d) { return d.id || (d.id = ++i); });
 
   // Enter any new nodes at the parent's previous position.
   var nodeEnter = node.enter().append("svg:g")
@@ -136,14 +164,7 @@ function update(source) {
       .attr("transform", function(d) { return "translate(" + source.y0 + "," + source.x0 + ")"; })
 	  ;
 
-	// path specifications for the node shapes
-	function circle(d) {// radius = d.value, center = 0
-		return "M 0, 0 m -" + d.value + ", 0 a " + d.value + "," + d.value + " 0 1,0 " + d.value*2 + ",0 a " + d.value + "," + d.value +" 0 1,0 -" + d.value*2 + ", 0";
-	}
-	
-	function square(d) {// side length = d.value, center = 0
-		return "M -" +d.value +" 0 v " + d.value + " h " + 2*d.value + " v -" + 2*d.value + " h -"+ 2*d.value + " Z";
-	}
+	console.log("new nodes entered");
 
 	// shape of the nodes
   nodeEnter.append("path")
@@ -154,18 +175,20 @@ function update(source) {
 	.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); })
 	.attr("d", 
 	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
-		function(d) { return d.children || d._children ?  circle(d) : square(d); })
-	.style("fill", function(d) { return d.level; })
+		function(d) { return (d.type == "non-terminal") ?  circle(d) : square(d); })
+	.style("fill", function(d) { return color(d); })
 	//TODO later on remove stroke, but have noes with white color now
 	.style("stroke", "lightsteelblue")
 	// only have pointer cursor for inner nodes, leaf nodes cannot be expanded further
-	.style("cursor", function (d) {return d.children || d._children ? "pointer" : "default";})
+	//.style("cursor", function (d) {return d.children || d._children ? "pointer" : "default";})
+	.style("cursor", function (d) {return (d.type == "non-terminal") ?  "pointer" : "default"; })
     //.call(force.drag)
 	;
 
+	// text of the nodes
   nodeEnter.append("svg:text")
 		// if text of inner nodes is to displayed left, return negative value for inner nodes
-      .attr("x", function(d) { return d.value +2; })
+      .attr("x", function(d) { return d.importance +2; })
       .attr("dy", ".35em")
 	  //TODO maybe anchor all at the start
       //.attr("text-anchor", function(d) { return d.children || d._children ? "end" : "start"; })
@@ -201,6 +224,8 @@ function getSize(d) {
 
   nodeUpdate.select("text")
       .style("fill-opacity", 1);
+	  
+console.log("transitioned nodse to new position");
 
   // Transition exiting nodes to the parent's new position.
   var nodeExit = node.exit().transition()
@@ -213,6 +238,8 @@ function getSize(d) {
 
   nodeExit.select("text")
       .style("fill-opacity", 1e-6);
+	  
+	  console.log("removed old nodes");
 
   // Update the links…
   var link = vis.selectAll("path.link")
@@ -231,6 +258,8 @@ function getSize(d) {
     .transition()
       .duration(duration)
       .attr("d", diagonal);
+	  
+	  console.log("added new links");
 
 	// set style according to importance of the target node for search term
 	// do not do this in link.enter() because style has to affect all links, not only newly entered ones
@@ -250,13 +279,71 @@ function getSize(d) {
 	  .attr("style", function(d) {return pathStrokeWidth(d);})
       .remove();
 
+	  console.log("removed old links");
+	  
   // Stash the old positions for transition.
   nodes.forEach(function(d) {
     d.x0 = d.x;
     d.y0 = d.y;
   });
   
+  console.log("stashed old positions");
+ }); 
+ 
+ 
+ 	// path specifications for the node shapes
+	function circle(d) {// radius = d.importance, center = 0
+		radius = d.importance *Math.pow(10,1)*5;
+		return "M 0, 0 m -" + radius + ", 0 a " + radius + "," + radius + " 0 1,0 " + radius*2 + ",0 a " + radius + "," + radius +" 0 1,0 -" + radius*2 + ", 0";
+	}
+	
+	function square(d) {// side length = d.importance, center = 0
+		sideLength = d.importance*Math.pow(10,1)*5;
+		return "M -" +sideLength +" 0 v " + sideLength + " h " + 2*sideLength + " v -" + 2*sideLength + " h -"+ 2*sideLength + " Z";
+	}
+	
+	// converts recency score to hex color
+	function color(d) {
+		//TODO should depend on d.recency
+		return "#ff0000";
+	}
+ 
+ 
 }
+
+function getChildren( request) {
+				return $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/getsubnodes",
+					data: "catid="+request,
+					dataType: "json",
+				} );
+};
+
+function getNEs( request) {
+				return $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/getsubents",
+					data: "catid="+request,
+					dataType: "json",
+				} );
+};
+
+function getSpeeches( request) {
+				return $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/getsubspeech",
+					data: "entid="+request,
+					dataType: "json",
+				} );
+};
+
+function getSearchScores( searchText, catId) {
+
+				console.log("query search score for searchText" + searchText + " catId " + catId);
+				return $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/dosearchallcat",
+					data: {query: searchText, catid: catId},
+					dataType: "json",
+				} );
+};
 
 
 //Redraw for zoom
@@ -286,74 +373,101 @@ function toggle(d) {
 
 		// fill with the new terms
 		var id = 0;
-		d.NEs.forEach(function(n) {
-			//console.log("Add a NE entry" + n.name);
-			var accordion = $("#ResultsAccordion");
+		//TODO load NEs here
 			
-			var NE = $('<div />')
-				.attr("name", "NE") // each name should only occur once
-				.attr("class", "panel panel-default");
+			$.when(getNEs(d.id)).done(function(NEs){
+				console.log("requested NEs");
+				console.log(NEs);
+				NEs.forEach(function (n) {
+			//d.NEs.forEach(function(n) {
+					//console.log("Add a NE entry" + n.name);
+					var accordion = $("#ResultsAccordion");
+					
+					var NE = $('<div />')
+						.attr("name", "NE") // each name should only occur once
+						.attr("class", "panel panel-default");
 
+						
+					//content of NE heading - text of NE, onClick opens the list
+					var a = $('<a />')
+					.attr('href', "#"+id)// reference to the item that contains the list
+					.text(n.name)
+					.attr("data-toggle", "collapse")
+					.attr("data-parent", "#accordion");
+					
+					var NE_title = $('<div />')
+						.attr("class", "panel-title")
+						.append(a);
+						
+					var NE_heading = $('<div />')
+						.attr("class", "panel-heading")
+						.append(a);
 				
-			//content of NE heading - text of NE, onClick opens the list
-			var a = $('<a />')
-			.attr('href', "#"+id)// reference to the item that contains the list
-			.text(n.name)
-			.attr("data-toggle", "collapse")
-			.attr("data-parent", "#accordion");
-			
-			var NE_title = $('<div />')
-				.attr("class", "panel-title")
-				.append(a);
-				
-			var NE_heading = $('<div />')
-				.attr("class", "panel-heading")
-				.append(a);
-		
-			NE.append(NE_heading);
-			
-			
-			// this is the collapsible list
-			var collapsible = $('<div />')
-				.attr("id", id)
-				.attr("class", "panel-collapse collapse");
-			
-			var listGroup = $('<div />')
-				.attr("class", "list-group");
-			
-			// list inside the collapsible
-			//var list = $('<ul />')
-				//.attr("style", "list-style-type:none");
-			//	.attr("style", "collapse panel-collapse");
+					NE.append(NE_heading);
+					
+					
+					// this is the collapsible list
+					var collapsible = $('<div />')
+						.attr("id", id)
+						.attr("class", "panel-collapse collapse");
+					
+					var listGroup = $('<div />')
+						.attr("class", "list-group");
+					
+					// list inside the collapsible
+					//var list = $('<ul />')
+						//.attr("style", "list-style-type:none");
+					//	.attr("style", "collapse panel-collapse");
 
-			// for each href add a list entry
-			n.links.forEach(function (l) {
-				//console.log("Add a list entry" + l.name);
-				var listEntry = $('<div />')
-					.attr("class", "list-group-item");
-				var listEntryLink = $('<a />')
-				//TODO give some unique ids- don't need IDs?
-				//.attr("id", l.name)
-				.text(l.name + " (" + l.time + ")")
-				.attr('href', l.href)
-				.attr("target", "_blank"); // opens speech in new tab
-				listEntry.append(listEntryLink);
-				listGroup.append(listEntry);
-				//list.append(listEntry)
+					// for each href add a list entry
+					$.when(getSpeeches(n.id)).done(function(speeches){
+						console.log("speeches");
+						console.log(speeches);
+						//n.links.forEach(function (l) {
+						speeches.forEach(function (l) {
+							//console.log("Add a list entry" + l.name);
+							var listEntry = $('<div />')
+								.attr("class", "list-group-item");
+							var listEntryLink = $('<a />')
+							//TODO give some unique ids- don't need IDs?
+							//.attr("id", l.name)
+							.text(l.title + " (" + l.frequency + ")")
+							.attr('href', buildLink(l.id, n.name))
+							.attr("target", "_blank"); // opens speech in new tab
+							listEntry.append(listEntryLink);
+							listGroup.append(listEntry);
+							//list.append(listEntry)
+						});
+						
+					});
+				
+
+						
+				// append this NE to the accordion		
+				accordion.append(NE.append(collapsible.append(listGroup)));
+				// increment collapsible ID
+				id++;
+			
+				});
 			});
-		
-
-				
-		// append this NE to the accordion		
-		accordion.append(NE.append(collapsible.append(listGroup)));
-		// increment collapsible ID
-		id++;
-		});
 		
 		// if the side panel was collapsed, open it
 		if ( $("#sidePanel" ).is( ":hidden" )) {
 			openSidePanel();
 		};
+		
+		/*
+		creates the link to a speech
+		*/
+		function buildLink(speechId, entity) {
+			// target pattern: http://resolver.politicalmashup.nl/debateid?view=html&q="entityname"#speechid
+			var delimiter = '.',
+				end = 5,
+				split = speechId.split(delimiter),
+				debateId = split.slice(0, end).join(delimiter);
+			//console.log(debateId, speechId);
+			return "http://resolver.politicalmashup.nl/"+debateId+"?view=html&q=\""+entity+"\"#"+speechId;
+		}
 		
 	}
 	
@@ -362,15 +476,17 @@ function toggle(d) {
 	if there is a search text, queries for the importance of this text, else returns the default
 	*/
 	function pathStrokeWidth(d) {
+		//console.log(searchText);
+		//console.log(d.target.id);
+		var strokeWidth = 1;
 		if (searchText != "") {
-			//console.log("search text" + searchText + d.target.id)
-			//TODO query the importance of the target node and set stroke width accordingly
-			return "stroke-width: 10px";
+			$.when(getSearchScores(searchText, d.target.id)).done(function(score){
+				//console.log(score.score);
+				if (score.score > 0) {
+					strokeWidth = score.score;
+				}
+			});
 		}
-		else {
-			// no search text- take default stroke width
-			//console.log("no search text" + d.target.id)
-			return "stroke-width: 2px";
-		}
+		return "stroke-width: "+strokeWidth+"px";
 	}
 });

@@ -11,7 +11,7 @@ $( "#autocomplete" ).autocomplete({
 				this.xhr = $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getcats",
 					data: "substr="+request.term, // request = {term: request text from input}
-					dataType: "json",dataType: "json",
+					dataType: "json",
 					success: function( data ) {
 						response( data );
 					},
@@ -26,10 +26,10 @@ $( "#autocomplete" ).autocomplete({
 	}
 	// directly open new page if POV is selected
 	else {
-		POV = ui.item.value;
+		POV = ui.item.value.replace(/ /g, "_");
 		openDemo();
 	}
-	console.log(POV)
+	//console.log(POV)
 	}
 });
 
