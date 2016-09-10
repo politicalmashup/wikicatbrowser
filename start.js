@@ -10,7 +10,7 @@ $( "#autocomplete" ).autocomplete({
 				}
 				this.xhr = $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getcats",
-					data: "substr="+request.term, // request = {term: request text from input}
+					data: "substr="+request.term.replace(/ /g, "_"), // request = {term: request text from input}
 					dataType: "json",
 					success: function( data ) {
 						response( data );

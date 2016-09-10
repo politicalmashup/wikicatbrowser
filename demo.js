@@ -18,6 +18,8 @@ $(document).ready(function(){
 */
 	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese_Unie";
 	var searchText = "";
+	// keeps the category id to which the currently loaded speeches belong
+	var currentCategory = "";
 	console.log("Parameters: POV: " + POV);
 	
 	
@@ -68,8 +70,10 @@ var resultsAccordionHeight = h - $('#panelHeading').outerHeight();
 $('#ResultsAccordion').attr("style", "overflow-y: auto; max-height: " + resultsAccordionHeight +"px");
 	
 console.log(m[3]);
+
+var maxNodeWidth = 45; //TODO change here maximum side length of square nodes /diameter of circles
 var tree = d3.layout.tree()
-	.nodeSize([45, 45]) //TODO change node size here to fit maximum value of size (2 times value)
+	.nodeSize([maxNodeWidth, maxNodeWidth])
     //.size([h, w])
 	;
 
@@ -94,16 +98,10 @@ var vis = d3.select("#treeContainer").append("svg:svg")
 	//necessary so that zoom knows where to zoom and unzoom from
 	zm.translate([m[3],  h/2]);
 
-//TODO put search here
+//load info for the root node
 d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(json) {
-//d3.json("http://u027720.hum.uva.nl:8080/flask/getsubnodes?catid="+POV, function(json) {
-//d3.json("miniFlare.json", function(json) {
-  //treeData = json;
-//	console.log("treeData");
-//	console.log(treeData);
-
-  //root = treeData[0];
-//	console.log(treeData[0]);
+	// add the category id to the json
+	json["id"] = POV;
 	root = json;
   root.x0 = h / 2;
   root.y0 = 0;
@@ -129,17 +127,21 @@ d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(j
 });
 
 function update(source) {
+	console.log("update on "+ source.name);
+	console.log(source);
   var duration = d3.event && d3.event.altKey ? 5000 : 500;
 
   // Compute the new tree layout.
   var nodes = tree.nodes(root).reverse();
+  
+  var horizontalNodeDist = 200;
 
   // Normalize for fixed-depth.
-  nodes.forEach(function(d) { d.y = d.depth * 200; });
+  nodes.forEach(function(d) { d.y = d.depth * horizontalNodeDist; });
 
   // Update the nodes…
   var node = vis.selectAll("g.node")
-      .data(nodes, function(d) { return d.id || (d.id = ++i); });
+      .data(nodes, function(d) { return d.id; });
 
   // Enter any new nodes at the parent's previous position.
   var nodeEnter = node.enter().append("svg:g")
@@ -158,7 +160,7 @@ function update(source) {
 
 	// shape of the nodes
   nodeEnter.append("path")
-	  // moved "on click to svg:circle" from nodeEnter, because should only toggle if clicked on circle, when clicked on text "clack" is performed
+	  // moved "on click to svg:circle" from nodeEnter, because should only toggle if clicked on circle, when clicked on text "loadSpeeches" is performed
 	  // don't know what is the difference between these two variants: 
 	  //.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); });
 	  //.on("click", function(d) { toggle(d); update(d); });	  	  
@@ -178,23 +180,11 @@ function update(source) {
 	.style("cursor", function (d) {return (d.type == "non-terminal") ? "pointer" : "default";})
     //.call(force.drag)
 	;
-	
-	
-	
-	function toggleAndUpdate(d) {
-		toggle(d);
-		update(d);
-	}
-	
-	function doNothing() {}
 
   nodeEnter.append("svg:text")
 		// if text of inner nodes is to displayed left, return negative value for inner nodes
-		//TODO replace d.importance with side length of box!
-      .attr("x", function(d) { console.log(d); return getWidth(d) +2; })
+      .attr("x", function(d) { return getWidth(d);})
       .attr("dy", ".35em")
-	  //TODO maybe anchor all at the start
-      //.attr("text-anchor", function(d) { return d.children || d._children ? "end" : "start"; })
 	   .attr("text-anchor", "start")
       .text(function(d) { return d.name; })
       .style("fill-opacity", 1e-6)
@@ -202,14 +192,13 @@ function update(source) {
 	 .style("font-size", "1px")
 	.each(getSize)
 	.style("font-size", function(d) { return d.scale + "px"; })
-	  .attr("class", "hyper").on("click", clack);
+	.attr("class", "hyper").on("click", loadSpeeches);
 
 // compute font size for node
 function getSize(d) {
   var bbox = this.getBBox(),
       cbbox = this.parentNode.getBBox(),
-      //assume 220 as max distance between 2 nodes
-	  scale = 220/bbox.width;
+	  scale = (horizontalNodeDist-maxNodeWidth)/bbox.width;
 	  // set maximum font size to 18 px and min font size to 8 px
   d.scale = Math.max(Math.min(18, scale), 8);
   
@@ -242,7 +231,7 @@ function getSize(d) {
 
   // Update the links…
   var link = vis.selectAll("path.link")
-	.attr("style", "stroke-width: 10 px")
+	.attr("style", function(d) {return pathStrokeWidth(d);})
       .data(tree.links(nodes), function(d) { 
 	  //console.log(d.target.id);
 	  return d.target.id; });
@@ -378,7 +367,9 @@ function toggle(d) {
   }
 }	
 	
-		function clack(d) {
+		function loadSpeeches(d) {
+			console.log("load speeches for " + d.id);
+		if (  d.id != currentCategory) {
 		// remove the old terms (all childs of the accordion)
 		var accordion = $("#ResultsAccordion")[0];
 		$('div[name=NE]').remove();
@@ -480,7 +471,10 @@ function toggle(d) {
 			//console.log(debateId, speechId);
 			return "http://resolver.politicalmashup.nl/"+debateId+"?view=html&q=\""+entity+"\"#"+speechId;
 		}
-		
+				}
+				
+				//safe the currentCategory so we don't have to load it again if node is clicked again immediatly afterwards
+				currentCategory = d.id;
 	}
 	
 	/*
