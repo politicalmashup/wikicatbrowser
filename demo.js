@@ -71,16 +71,27 @@ $('#ResultsAccordion').attr("style", "overflow-y: auto; max-height: " + resultsA
 	
 console.log(m[3]);
 
-var maxNodeWidth = 45; //TODO change here maximum side length of square nodes /diameter of circles
-var tree = d3.layout.tree()
+// node colors
+//var color = d3.scale.quantize();
+var color = d3.scaleQuantize();
+color.domain([-6.429719, 5.888795]);
+//color.domain([0,1]);
+color.range(['#ffffb2','#fed976','#feb24c','#fd8d3c', '#f03b20', '#bd0026']);
+
+// node sizes
+var minNodeWidth = 8,
+	maxNodeWidth = 45; //TODO change here maximum side length of square nodes /diameter of circles	
+	
+var tree = d3.tree()
 	.nodeSize([maxNodeWidth, maxNodeWidth])
     //.size([h, w])
 	;
 
-var diagonal = d3.svg.diagonal()
+	//TODO not anymore in d3.js v4
+/*var diagonal = d3.svg.diagonal()
     .projection(function(d) {
 		//console.log("called diagonal for" + d.id);
-		return [d.y, d.x]; });
+		return [d.y, d.x]; });*/
 
 
 var vis = d3.select("#treeContainer").append("svg:svg")
@@ -91,12 +102,12 @@ var vis = d3.select("#treeContainer").append("svg:svg")
     .style("overflow", "scroll")
     //.style("background-color","#EEEEEE")
 	.attr("style", "outline: thin solid #337ab7;")
-	.call(zm = d3.behavior.zoom().scaleExtent([0.1,5]).on("zoom", redraw)).append("g")
+	.call(zm = d3.zoom().scaleExtent([0.1,5]).on("zoom", redraw)).append("g")
     .attr("transform", "translate(" + m[3] +"," + h/2 + ")")
 	;
 
 	//necessary so that zoom knows where to zoom and unzoom from
-	zm.translate([m[3],  h/2]);
+	//zm.translate([m[3],  h/2]);
 
 //load info for the root node
 d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(json) {
@@ -142,6 +153,15 @@ function update(source) {
   // Update the nodes…
   var node = vis.selectAll("g.node")
       .data(nodes, function(d) { return d.id; });
+	  
+	console.log("recency scores");
+	console.log(nodes.map(function(d){return d.recency;}));
+  var 	recencyMin = Math.min.apply(Math, nodes.map(function(d){return Math.log(d.recency);})),
+		recencyMax = Math.max.apply(Math, nodes.map(function(d){return Math.log(d.recency);})),
+		importanceMin = Math.min.apply(Math, nodes.map(function(d){return Math.log(d.importance);})),
+		importanceMax = Math.max.apply(Math, nodes.map(function(d){return Math.log(d.importance);}));
+  //var recencyMin = Math.min(nodes, function(d) {return d.recency});
+  console.log(recencyMin, recencyMax, importanceMin, importanceMax);
 
   // Enter any new nodes at the parent's previous position.
   var nodeEnter = node.enter().append("svg:g")
@@ -172,8 +192,8 @@ function update(source) {
 			}})
 	.attr("d", 
 	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
-		function(d) { return (d.type == "non-terminal") ?  circle(d) : square(d); })
-	.style("fill", function(d) { return color(d); })
+		function(d) { return (d.type == "non-terminal") ?  circle(d, importanceMin, importanceMax) : square(d, importanceMin, importanceMax); })
+	.style("fill", function(d) { return getColor(d, recencyMin, recencyMax); })
 	//TODO later on remove stroke, but have noes with white color now
 	.style("stroke", "lightsteelblue")
 	// only have pointer cursor for inner nodes, leaf nodes cannot be expanded further
@@ -183,7 +203,7 @@ function update(source) {
 
   nodeEnter.append("svg:text")
 		// if text of inner nodes is to displayed left, return negative value for inner nodes
-      .attr("x", function(d) { return getWidth(d);})
+      .attr("x", function(d) { return getWidth(d, importanceMin, importanceMax);})
       .attr("dy", ".35em")
 	   .attr("text-anchor", "start")
       .text(function(d) { return d.name; })
@@ -270,31 +290,47 @@ function getSize(d) {
     d.x0 = d.x;
     d.y0 = d.y;
   });
+
  
  
  	// path specifications for the node shapes
-	function circle(d) {// radius = d.importance, center = 0
-		radius = getWidth(d)/2;
+	function circle(d, min, max) {// radius = d.importance, center = 0
+		radius = getWidth(d, min, max)/2;
 		return "M 0, 0 m -" + radius + ", 0 a " + radius + "," + radius + " 0 1,0 " + radius*2 + ",0 a " + radius + "," + radius +" 0 1,0 -" + radius*2 + ", 0";
 	}
 	
-	function square(d) {// side length = d.importance, center = 0
-		sideLength = getWidth(d)/2;
+	function square(d, min, max) {// side length = d.importance, center = 0
+		sideLength = getWidth(d, min, max)/2;
 		return "M -" +sideLength +" 0 v " + sideLength + " h " + 2*sideLength + " v -" + 2*sideLength + " h -"+ 2*sideLength + " Z";
 	}
 	
 	// converts recency score to hex color
-	function color(d) {
+	function getColor(d, min, max) {
+		var p = mapIntoMinMax(Math.log(d.recency), min, max);
+		return color(p);
 		//TODO should depend on d.recency
-		return "#ff0000";
+		//return "#ff0000";
 	}
 	
-	function getWidth(d) {
-		//TODO do sth. with d.importance
-		return 20;
+	function getWidth(d, min, max) {
+		// scale d.importance into the min-max range and map it into the min-max width range
+		var p = mapIntoMinMax(Math.log(d.importance), min, max),
+		//TODO map logarithmically?
+			width = (maxNodeWidth-minNodeWidth) * p + minNodeWidth;
+		return width;
 		
 	}
+	
+	// returns the percentage of the value in the range of min-max
+	// e.g. if min=2, max=6, mapIntoMinMax(3) = 0.25
+	function mapIntoMinMax(value, min, max) {
+		if (min == max) {
+			return 1.0;
+		}
+		return (value - min)/(max-min);
+	}
  
+ //TODO update color + size of complete tree
  
 }
 
@@ -490,7 +526,8 @@ function toggle(d) {
 			$.when(getSearchScores(searchText, d.target.id)).done(function(score){
 				//console.log(score.score);
 				if (score.score > 0) {
-					strokeWidth = score.score;
+					//TODO log here also good?
+					strokeWidth = Math.log(score.score);
 				}
 			});
 		}

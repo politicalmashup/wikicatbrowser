@@ -10,7 +10,7 @@ $( "#autocomplete" ).autocomplete({
 				}
 				this.xhr = $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getcats",
-					data: "substr="+request.term.replace(/ /g, "_"), // request = {term: request text from input}
+					data: "substr="+request.term, // request = {term: request text from input}
 					dataType: "json",
 					success: function( data ) {
 						response( data );
@@ -19,6 +19,13 @@ $( "#autocomplete" ).autocomplete({
 						response( [] );
 					}
 				} );
+				// also set POV if user does not select an entry but the entered text is a valid category id
+				var requestCat = request.term.replace(/ /g, "_");
+				$.when(getCatInfo(requestCat)).done(function(catId){
+					if (catId != null) {
+						POV = requestCat;
+					}
+				});
 			},
   select: function( event, ui ) {
 	if (ui.item == null) {
@@ -57,6 +64,18 @@ $( "#autocomplete" ).autocomplete({
 $('#openDemoButton').click(function() {
 	openDemo();
 });
+
+$('#openDefaultDemoButton').click(function() {
+	window.location.href = "demo.html?POV=Europese_Unie";
+});
+
+function getCatInfo( request) {
+				return $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/getcatinfo",
+					data: "catid="+request,
+					dataType: "json",
+				} );
+};
 
 });
 
