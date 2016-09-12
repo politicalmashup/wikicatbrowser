@@ -72,26 +72,26 @@ $('#ResultsAccordion').attr("style", "overflow-y: auto; max-height: " + resultsA
 console.log(m[3]);
 
 // node colors
-//var color = d3.scale.quantize();
-var color = d3.scaleQuantize();
-color.domain([-6.429719, 5.888795]);
-//color.domain([0,1]);
+var color = d3.scale.quantize();
+//var color = d3.scale.log();//quantize();
+//color.domain([-6.429719, 5.888795]);
+//color.domain([-4.127134, 10.86489]);
+color.domain([0,1]);
 color.range(['#ffffb2','#fed976','#feb24c','#fd8d3c', '#f03b20', '#bd0026']);
 
 // node sizes
 var minNodeWidth = 8,
 	maxNodeWidth = 45; //TODO change here maximum side length of square nodes /diameter of circles	
 	
-var tree = d3.tree()
+var tree = d3.layout.tree()
 	.nodeSize([maxNodeWidth, maxNodeWidth])
     //.size([h, w])
 	;
 
-	//TODO not anymore in d3.js v4
-/*var diagonal = d3.svg.diagonal()
+var diagonal = d3.svg.diagonal()
     .projection(function(d) {
 		//console.log("called diagonal for" + d.id);
-		return [d.y, d.x]; });*/
+		return [d.y, d.x]; });
 
 
 var vis = d3.select("#treeContainer").append("svg:svg")
@@ -102,20 +102,20 @@ var vis = d3.select("#treeContainer").append("svg:svg")
     .style("overflow", "scroll")
     //.style("background-color","#EEEEEE")
 	.attr("style", "outline: thin solid #337ab7;")
-	.call(zm = d3.zoom().scaleExtent([0.1,5]).on("zoom", redraw)).append("g")
+	.call(zm = d3.behavior.zoom().scaleExtent([0.1,5]).on("zoom", redraw)).append("g")
     .attr("transform", "translate(" + m[3] +"," + h/2 + ")")
 	;
 
 	//necessary so that zoom knows where to zoom and unzoom from
-	//zm.translate([m[3],  h/2]);
+	zm.translate([m[3],  h/2]);
 
 //load info for the root node
 d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(json) {
 	// add the category id to the json
 	json["id"] = POV;
 	root = json;
-  root.x0 = h / 2;
-  root.y0 = 0;
+	root.x0 = h / 2;
+	root.y0 = 0;
 
   function toggleAll(d) {
     if (d.children) {
@@ -143,7 +143,8 @@ function update(source) {
   var duration = d3.event && d3.event.altKey ? 5000 : 500;
 
   // Compute the new tree layout.
-  var nodes = tree.nodes(root).reverse();
+  nodes = tree.nodes(root).reverse();
+  var nodes = tree(root);
   
   var horizontalNodeDist = 200;
 
@@ -154,8 +155,9 @@ function update(source) {
   var node = vis.selectAll("g.node")
       .data(nodes, function(d) { return d.id; });
 	  
-	console.log("recency scores");
-	console.log(nodes.map(function(d){return d.recency;}));
+	//console.log("recency scores");
+	//console.log(nodes.map(function(d){return d.recency;}));
+	
   var 	recencyMin = Math.min.apply(Math, nodes.map(function(d){return Math.log(d.recency);})),
 		recencyMax = Math.max.apply(Math, nodes.map(function(d){return Math.log(d.recency);})),
 		importanceMin = Math.min.apply(Math, nodes.map(function(d){return Math.log(d.importance);})),
@@ -195,7 +197,7 @@ function update(source) {
 		function(d) { return (d.type == "non-terminal") ?  circle(d, importanceMin, importanceMax) : square(d, importanceMin, importanceMax); })
 	.style("fill", function(d) { return getColor(d, recencyMin, recencyMax); })
 	//TODO later on remove stroke, but have noes with white color now
-	.style("stroke", "lightsteelblue")
+	//.style("stroke", "lightsteelblue")
 	// only have pointer cursor for inner nodes, leaf nodes cannot be expanded further
 	.style("cursor", function (d) {return (d.type == "non-terminal") ? "pointer" : "default";})
     //.call(force.drag)
@@ -218,7 +220,7 @@ function update(source) {
 function getSize(d) {
   var bbox = this.getBBox(),
       cbbox = this.parentNode.getBBox(),
-	  scale = (horizontalNodeDist-maxNodeWidth)/bbox.width;
+	  scale = (horizontalNodeDist-getWidth(d, importanceMin, importanceMax))/bbox.width;
 	  // set maximum font size to 18 px and min font size to 8 px
   d.scale = Math.max(Math.min(18, scale), 8);
   
@@ -307,12 +309,15 @@ function getSize(d) {
 	// converts recency score to hex color
 	function getColor(d, min, max) {
 		var p = mapIntoMinMax(Math.log(d.recency), min, max);
+		console.log("p for color" + p);
 		return color(p);
 		//TODO should depend on d.recency
 		//return "#ff0000";
 	}
 	
 	function getWidth(d, min, max) {
+		console.log("get width");
+		console.log(d);
 		// scale d.importance into the min-max range and map it into the min-max width range
 		var p = mapIntoMinMax(Math.log(d.importance), min, max),
 		//TODO map logarithmically?
@@ -331,7 +336,16 @@ function getSize(d) {
 	}
  
  //TODO update color + size of complete tree
- 
+	var nodePaths = vis.selectAll('path.hyper');
+	var merged = [].concat.apply([], nodePaths);
+	console.log("nodes");
+	console.log(merged);
+	nodePaths.style("fill", function(d) { 
+		return getColor(d, recencyMin, recencyMax); 
+	});
+	//.attr("d", 
+	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
+	//	function(d) { return (d.type == "non-terminal") ?  circle(d, importanceMin, importanceMax) : square(d, importanceMin, importanceMax); });
 }
 
 function getChildren( request) {
@@ -385,10 +399,12 @@ function toggle(d) {
 	if (!d.children || d._children) {
 	$.when(getChildren(d.name.replace(/ /g, "_"))).done(function(newChildren){
 		console.log("new children");
-		console.log(newChildren); //TODO was addtheseJson.children
+		console.log(newChildren);
 		// retrieve children
-		//$.getJSON(addthese.json, function(addTheseJSON) {
+			//  assigns the data to a hierarchy using parent-child relationships
+
 		var newnodes = tree.nodes(newChildren).reverse();
+		tree(newnodes);
 		d.children = newnodes[0];
 		update(d);
 	});
@@ -470,7 +486,7 @@ function toggle(d) {
 							var listEntryLink = $('<a />')
 							//TODO give some unique ids- don't need IDs?
 							//.attr("id", l.name)
-							.text(l.title + " (" + l.frequency + ")")
+							.text(l.title.substring(0, 40) + "..." + " (" + l.frequency + ")")
 							.attr('href', buildLink(l.id, n.name))
 							.attr("target", "_blank"); // opens speech in new tab
 							listEntry.append(listEntryLink);
