@@ -84,12 +84,15 @@ def add_cats_info(node, cats):
       categories.add(node.strip())
       for cat in cats:
         if not cat.startswith("@_"):
+          # if node.strip() not in revcatedges:
           catedges.setdefault(cat.strip(), []).append(node.strip())
+            # revcatedges.setdefault(node.strip(), []).append(cat.strip())
 
     for cat in cats:
+      # if node.strip() not in revedges:
       edges.setdefault(cat.strip(), []).append(node.strip())
+        # revedges.setdefault(node.strip(), []).append(cat.strip())
 
-    # edges.update(dict.fromkeys(cats, node))
     for cat in cats:
       if cat in nodes:
         # print("cat ", cat, "already fetche...")
@@ -99,7 +102,7 @@ def add_cats_info(node, cats):
       add_cats_info(cat.strip(), cats_of_cats)
 
 def json_reader():
-  with open('complete_list_entities.txt', "rt") as data_file:
+  with open('complete_list_entities', "rt") as data_file:
     data = json.load(data_file)
     for e in data:
       eId = e["url"]
@@ -121,9 +124,10 @@ def getAllEnt(node, ents=None, seennodes=None):
   if seennodes is None:
     seennodes = []
   if node not in edges:
-    if not node.startswith("@_"):
+    if node.startswith("@_"):
+      ents.append(node.strip())
+    else:
       logging.error("Wierd! a non entity leaf: " + node)
-    ents.append(node.strip())
   else:
     for subnode in edges[node]:
       if subnode in seennodes:
@@ -150,7 +154,9 @@ def ent_cat_creator():
 
 nodes = set()
 edges = {}
+# revedges = {}
 catedges = {}
+# revcatedges = {}
 categories = set()
 entities = set()
 entCat = {}
@@ -221,7 +227,7 @@ if not os.path.isfile('catent.txt') or not os.path.isfile('entcat.txt'):
   with open('entcat.txt', 'wt') as outfile:
     for ent,cats in entCat.items():
         outfile.write(ent + "||" +  '|'.join(cats) + "\n")
-  logger.inf("entcat and catent HAVE BEEN MADE...!")
+  logger.info("entcat and catent HAVE BEEN MADE...!")
 else:
   with open('catent.txt', 'rt') as infile:
     for line in infile:

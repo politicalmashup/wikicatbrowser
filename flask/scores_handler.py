@@ -3,6 +3,7 @@ import datetime
 from dateutil.relativedelta import relativedelta
 import os.path
 import logging
+import math
 import log_handler
 # print("loading gh in sh")
 import graph_handler
@@ -17,14 +18,32 @@ logging.getLogger("urllib3").setLevel(logging.WARNING)
 def gettimediff_inmonth(date):
   date_object = datetime.datetime.strptime(date, '%Y-%m-%d')
   date_object_now = datetime.datetime.now()
-  diff = relativedelta(date_object_now, date_object)
-  diff_month = diff.months
+  # diff = relativedelta(date_object_now, date_object)
+  diff = date_object_now -  date_object
+  diff_month = diff.days / 30
   return diff_month
 
 
+def catscores_normalizer(catscores):
+  normalized_catscore = {}
+  sum_recency = 0
+  sum_importance = 0
+  for id,scores in catscores.items():
+    # if id is "Wikipedia:Commonscat_zonder_sitelink_op_Wikidata":
+    #   continue
+    sum_importance += scores["importance"]
+    sum_recency += scores["recency"]
+  for cat,scores in catscores.items():
+    # if id is "Wikipedia:Commonscat_zonder_sitelink_op_Wikidata":
+    #   normalized_catscore[cat] = {"importance": 1.0, "recency": 1.0}
+    #   continue
+    normalized_catscore[cat] = {"importance": scores["importance"]/sum_importance
+                                , "recency": scores["recency"]/sum_recency}
+  return normalized_catscore
+
 
 def set_entscores():
-  with open('complete_list_entities.txt', "rt") as data_file:
+  with open('complete_list_entities', "rt") as data_file:
     data = json.load(data_file)
     logger.info("num of all entities: " + str(len(data)))
     cnt = len(data)
@@ -77,7 +96,10 @@ def get_catscores():
       cat_recency += entscores[ent]["recency"]
     cat_importance = cat_importance/len(ent)
     cat_recency = cat_recency/len(ent)
+    cat_importance = math.log2(cat_importance)
+    cat_recency = math.log2(cat_recency)
     catscores[cat] = {"importance": cat_importance, "recency": cat_recency}
+  # catscores = catscores_normalizer(catscores)
   return catscores
 
 
@@ -93,8 +115,37 @@ def get_speech_cat():
   return catSpeech, speechCat
 
 
+def catscores_search_normalizer(catscores_search):
+  normalized_catscores_search = {}
+  normalized_catscores_search = defaultdict(lambda: 0, normalized_catscores_search)
+  sum_scores = 0
+  for _,score in catscores_search.items():
+    sum_scores += score
+  for cat,score in catscores_search.items():
+    normalized_catscores_search[cat] = score/sum_scores
+  return normalized_catscores_search
+
+
+def catscores_search_loger(catscores_search):
+  loged_catscores_search = {}
+  loged_catscores_search = defaultdict(lambda: 0, loged_catscores_search)
+  for cat,score in catscores_search.items():
+    loged_catscores_search[cat] = math.log2(score)
+  return loged_catscores_search
+
+
+
+
 catscores_search = {}
 catscores_search = defaultdict(lambda: 0, catscores_search)
+
+catscores_search_normalized = {}
+catscores_search_normalized = defaultdict(lambda: 0, catscores_search_normalized)
+
+catscores_search_log = {}
+catscores_search_log = defaultdict(lambda: 0, catscores_search_log)
+
+
 current_query = ""
 
 def setcatscores_search(qString):
@@ -106,8 +157,8 @@ def setcatscores_search(qString):
   else:
     logger.info("searching....")
     current_query = qString
-    catscores_search= {}
-    catscores_search = defaultdict(lambda: 0, catscores_search)
+    raw_catscores_search= {}
+    raw_catscores_search = defaultdict(lambda: 0, raw_catscores_search)
     resSize = 100
     speeches = elasticsearch_handler.dosearch(qString, resSize)
     cnt = 0
@@ -116,8 +167,11 @@ def setcatscores_search(qString):
         cnt +=1
         continue
       for catId in speechCat[sId]:
-        catscores_search[catId] = catscores_search[catId] + sscore
+        raw_catscores_search[catId] = raw_catscores_search[catId] + sscore
     logger.warning("num of all and num of not included retrieved speeches: " + str(len(speeches)) + " - " + str(cnt))
+    catscores_search = raw_catscores_search
+    catscores_search_normalized = catscores_search_normalizer(raw_catscores_search)
+    catscores_search_log = catscores_search_loger(raw_catscores_search)
 
 
 
