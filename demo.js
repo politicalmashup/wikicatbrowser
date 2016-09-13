@@ -19,8 +19,12 @@ $(document).ready(function(){
 	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese_Unie";
 	var searchText = "";
 	// keeps the category id to which the currently loaded speeches belong
-	var currentCategory = "";
+	var currentCategory = "",
+		numDisplayedEntities = 0, //stores how many entities are currently stored for the "load more" functionality
+		numDisplayedSpeeches = {}; // for every entity stores the number of loaded speeches and number of max. speeches
 	console.log("Parameters: POV: " + POV);
+	
+	
 	
 	
 	// ***** process user input from search text entry box ****
@@ -35,7 +39,8 @@ $(document).ready(function(){
 		// update the links
 		d3.select("#treeContainer").select("#svg").selectAll("path.link")
 			//TODO set stroke-width according to importance value returned from query
-			.attr("style", function(d) {return pathStrokeWidth(d);});
+			.attr("style", function(d) { $.when(pathStrokeWidth(d)).done(function(strokewidth){
+				console.log(strokewidth)});  return pathStrokeWidth(d);});
 		});
 
 	
@@ -77,7 +82,7 @@ var color = d3.scale.quantize();
 //color.domain([-6.429719, 5.888795]);
 //color.domain([-4.127134, 10.86489]);
 color.domain([0,1]);
-color.range(['#ffffb2','#fed976','#feb24c','#fd8d3c', '#f03b20', '#bd0026']);
+color.range(['#fed976','#feb24c','#fd8d3c', '#f03b20', '#bd0026', '#800026']);
 
 // node sizes
 var minNodeWidth = 8,
@@ -146,7 +151,7 @@ function update(source) {
   nodes = tree.nodes(root).reverse();
   var nodes = tree(root);
   
-  var horizontalNodeDist = 200;
+  var horizontalNodeDist = 260;
 
   // Normalize for fixed-depth.
   nodes.forEach(function(d) { d.y = d.depth * horizontalNodeDist; });
@@ -158,10 +163,10 @@ function update(source) {
 	//console.log("recency scores");
 	//console.log(nodes.map(function(d){return d.recency;}));
 	
-  var 	recencyMin = Math.min.apply(Math, nodes.map(function(d){return Math.log(d.recency);})),
-		recencyMax = Math.max.apply(Math, nodes.map(function(d){return Math.log(d.recency);})),
-		importanceMin = Math.min.apply(Math, nodes.map(function(d){return Math.log(d.importance);})),
-		importanceMax = Math.max.apply(Math, nodes.map(function(d){return Math.log(d.importance);}));
+  var 	recencyMin = Math.min.apply(Math, nodes.map(function(d){return (d.recency);})),
+		recencyMax = Math.max.apply(Math, nodes.map(function(d){return (d.recency);})),
+		importanceMin = Math.min.apply(Math, nodes.map(function(d){return (d.importance);})),
+		importanceMax = Math.max.apply(Math, nodes.map(function(d){return (d.importance);}));
   //var recencyMin = Math.min(nodes, function(d) {return d.recency});
   console.log(recencyMin, recencyMax, importanceMin, importanceMax);
 
@@ -205,22 +210,33 @@ function update(source) {
 
   nodeEnter.append("svg:text")
 		// if text of inner nodes is to displayed left, return negative value for inner nodes
-      .attr("x", function(d) { return getWidth(d, importanceMin, importanceMax);})
+      .attr("x", function(d) { return getWidth(d, importanceMin, importanceMax)/2;})
       .attr("dy", ".35em")
 	   .attr("text-anchor", "start")
-      .text(function(d) { return d.name; })
+      .text(function(d) { return getFixedLengthName(d.name, 30); })
+	  //.text(function(d) { return d.name; })
       .style("fill-opacity", 1e-6)
 	  // the following three lines of codes set the font size based on the length of the node text
-	 .style("font-size", "1px")
+	 /*.style("font-size", "1px")
 	.each(getSize)
-	.style("font-size", function(d) { return d.scale + "px"; })
-	.attr("class", "hyper").on("click", loadSpeeches);
+	.style("font-size", function(d) { return d.scale + "px"; })*/
+	.style("font-size", "15px")
+	.attr("class", "hyper").on("click", loadSpeeches)
+	// only show complete category name on mouseover
+	.on('mouseover', function(d){
+		d3.select(this).text(function(d) { return d.name; });
+		//console.log(d3.select(this));
+		})
+    .on('mouseout', function(d){
+	  d3.select(this).text(function(d) { return getFixedLengthName(d.name, 30); });
+    });
 
 // compute font size for node
 function getSize(d) {
   var bbox = this.getBBox(),
       cbbox = this.parentNode.getBBox(),
-	  scale = (horizontalNodeDist-getWidth(d, importanceMin, importanceMax))/bbox.width;
+	  //scale = (horizontalNodeDist-getWidth(d, importanceMin, importanceMax))/bbox.width;
+	  scale = (horizontalNodeDist-maxNodeWidth)/bbox.width;
 	  // set maximum font size to 18 px and min font size to 8 px
   d.scale = Math.max(Math.min(18, scale), 8);
   
@@ -308,18 +324,18 @@ function getSize(d) {
 	
 	// converts recency score to hex color
 	function getColor(d, min, max) {
-		var p = mapIntoMinMax(Math.log(d.recency), min, max);
-		console.log("p for color" + p);
+		var p = mapIntoMinMax((d.recency), min, max);
+		//console.log("p for color" + p);
 		return color(p);
 		//TODO should depend on d.recency
 		//return "#ff0000";
 	}
 	
 	function getWidth(d, min, max) {
-		console.log("get width");
-		console.log(d);
+		//console.log("get width");
+		//console.log(d);
 		// scale d.importance into the min-max range and map it into the min-max width range
-		var p = mapIntoMinMax(Math.log(d.importance), min, max),
+		var p = mapIntoMinMax((d.importance), min, max),
 		//TODO map logarithmically?
 			width = (maxNodeWidth-minNodeWidth) * p + minNodeWidth;
 		return width;
@@ -338,11 +354,11 @@ function getSize(d) {
  //TODO update color + size of complete tree
 	var nodePaths = vis.selectAll('path.hyper');
 	var merged = [].concat.apply([], nodePaths);
-	console.log("nodes");
-	console.log(merged);
+	//console.log("nodes");
+	//console.log(merged);
 	nodePaths.style("fill", function(d) { 
 		return getColor(d, recencyMin, recencyMax); 
-	});
+	}); //TODO update size?
 	//.attr("d", 
 	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
 	//	function(d) { return (d.type == "non-terminal") ?  circle(d, importanceMin, importanceMax) : square(d, importanceMin, importanceMax); });
@@ -356,18 +372,18 @@ function getChildren( request) {
 				} );
 };
 
-function getNEs( request) {
+function getNEs( request, maxNumber = 100) {
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubents",
-					data: "catid="+request,
+					data: {catid: request, size: maxNumber},
 					dataType: "json",
 				} );
 };
 
-function getSpeeches( request) {
+function getSpeeches( request, maxNumber=100) {
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubspeech",
-					data: "entid="+request,
+					data: {entid: request, size: maxNumber},
 					dataType: "json",
 				} );
 };
@@ -381,6 +397,24 @@ function getSearchScores( searchText, catId) {
 					dataType: "json",
 				} );
 };
+
+function getNumEntities( catId) {
+				return $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/getentnum",
+					data: {catid: catId},
+					dataType: "json",
+				} );
+};
+
+
+function getNumSpeeches( entId) {
+				return $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/getspeechnum",
+					data: {entid: entId},
+					dataType: "json",
+				} );
+};
+
 
 
 //Redraw for zoom
@@ -423,20 +457,19 @@ function toggle(d) {
 			console.log("load speeches for " + d.id);
 		if (  d.id != currentCategory) {
 		// remove the old terms (all childs of the accordion)
-		var accordion = $("#ResultsAccordion")[0];
+		var accordion = $("#ResultsAccordion");
 		$('div[name=NE]').remove();
 
 		// fill with the new terms
 		var id = 0;
 		//TODO load NEs here
-			
-			$.when(getNEs(d.id)).done(function(NEs){
-				console.log("requested NEs");
-				console.log(NEs);
+			//var accordion = $("#ResultsAccordion");
+			$.when(getNEs(d.id, 10)).done(function(NEs){
+				//console.log("requested NEs");
+				//console.log(NEs);
 				NEs.forEach(function (n) {
 			//d.NEs.forEach(function(n) {
 					//console.log("Add a NE entry" + n.name);
-					var accordion = $("#ResultsAccordion");
 					
 					var NE = $('<div />')
 						.attr("name", "NE") // each name should only occur once
@@ -460,7 +493,6 @@ function toggle(d) {
 				
 					NE.append(NE_heading);
 					
-					
 					// this is the collapsible list
 					var collapsible = $('<div />')
 						.attr("id", id)
@@ -468,16 +500,18 @@ function toggle(d) {
 					
 					var listGroup = $('<div />')
 						.attr("class", "list-group");
-					
+										
 					// list inside the collapsible
 					//var list = $('<ul />')
 						//.attr("style", "list-style-type:none");
 					//	.attr("style", "collapse panel-collapse");
 
 					// for each href add a list entry
-					$.when(getSpeeches(n.id)).done(function(speeches){
-						console.log("speeches");
-						console.log(speeches);
+					$.when(getSpeeches(n.id, 10)).done(function(speeches){
+						numDisplayedSpeeches[n.id] = speeches.length;
+						
+						//console.log("speeches");
+						//console.log(speeches);
 						//n.links.forEach(function (l) {
 						speeches.forEach(function (l) {
 							//console.log("Add a list entry" + l.name);
@@ -486,14 +520,30 @@ function toggle(d) {
 							var listEntryLink = $('<a />')
 							//TODO give some unique ids- don't need IDs?
 							//.attr("id", l.name)
-							.text(l.title.substring(0, 40) + "..." + " (" + l.frequency + ")")
+							.text(getFixedLengthName(l.title, 40) + " (" + l.frequency + ")")
+							.on('mouseover', function(d){
+								d3.select(this).text(function(d) { return l.title + " (" + l.frequency + ")"; });
+								})
+							.on('mouseout', function(d){
+							  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40) + " (" + l.frequency + ")"; });
+							})
 							.attr('href', buildLink(l.id, n.name))
 							.attr("target", "_blank"); // opens speech in new tab
 							listEntry.append(listEntryLink);
 							listGroup.append(listEntry);
 							//list.append(listEntry)
 						});
-						
+						// add load more button if necessary
+						$.when(getNumSpeeches(n.id)).done(function(num) {
+							console.log("num speeches " + num);
+							if (num > numDisplayedSpeeches[n.id]) {
+								//add load more button
+								var listEntryLoadMore = $('<button> Load more speeches</button>')
+									.attr("class", "list-group-item info list-group-item-action")
+									.on("click", function() { loadMoreSpeeches(n.id)});
+								listGroup.append(listEntryLoadMore);
+							}
+						});						
 					});
 				
 
@@ -504,6 +554,21 @@ function toggle(d) {
 				id++;
 			
 				});
+				numDisplayedEntities = id;
+				//TODO determine whether load more button or not
+				$.when(getNumEntities(d.id)).done(function(num) {
+					console.log("num entities " + num + " displayed "+ numDisplayedEntities);
+					if (num > numDisplayedEntities) {
+						//TODO add more button
+						var loadMoreNEs = $('<button> Load more entities </button>')
+							.attr("name", "loadMore") // each name should only occur once
+							.attr("class", "panel panel-info")
+							.attr("type", "button")
+							.on("click", function() {loadMoreEntities(d.id)});
+					}
+					accordion.append(loadMoreNEs);
+				});
+				
 			});
 		
 		// if the side panel was collapsed, open it
@@ -529,6 +594,17 @@ function toggle(d) {
 				currentCategory = d.id;
 	}
 	
+	function loadMoreSpeeches(entity) {
+		console.log("load more speeches for");
+		console.log(entity);
+	}
+	
+		
+	function loadMoreEntities(category) {
+		console.log("load more entities for");
+		console.log(category);
+	}
+	
 	/*
 	for a link with specified target.id returns the path stroke-width
 	if there is a search text, queries for the importance of this text, else returns the default
@@ -540,13 +616,31 @@ function toggle(d) {
 		if (searchText != "") {
 			console.log("performed search");
 			$.when(getSearchScores(searchText, d.target.id)).done(function(score){
-				//console.log(score.score);
-				if (score.score > 0) {
+				console.log("rawscore " + score.rawscore);
+				if (score.rawscore > 0) {
 					//TODO log here also good?
-					strokeWidth = Math.log(score.score);
+					//strokeWidth = score.rawscore*Math.pow(10,4);
+					strokeWidth = score.rawscore;
+					console.log("stroke width: " + strokeWidth);
+					//return "stroke-width: " +strokeWidth +"px";
+					//return "stroke-width: " +20+"px";
+					strokeWidth = score.rawscore;
 				}
 			});
 		}
-		return "stroke-width: "+strokeWidth+"px";
+		return "stroke-width: "+strokeWidth + "px";
+
+	}
+	
+	/*
+	cuts name to speficied number of characters and returns "name[:length]..."
+	*/
+	function getFixedLengthName(name, length) {
+		if (name.length > length) {
+			return name.substring(0, length) + "...";
+		}
+		else {
+			return name;
+		}
 	}
 });
