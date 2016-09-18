@@ -1,4 +1,4 @@
-$(document).ready(function(){
+$(document).ready(function(){	
 	// *** get arguments from url ****
 	var urlParam = function(name, w){
     w = w || window;
@@ -16,12 +16,16 @@ $(document).ready(function(){
 	var startYear =  urlParam('start') != '' ?  urlParam('start') : defaultStartYear;
 	var endYear = urlParam('end') != '' ?  urlParam('end') : defaultEndYear;
 */
+	var defaultPathThickness=1;
 	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese_Unie";
 	var searchText = "";
 	// keeps the category id to which the currently loaded speeches belong
 	var currentCategory = "",
 		numDisplayedEntities = 0, //stores how many entities are currently stored for the "load more" functionality
-		numDisplayedSpeeches = {}; // for every entity stores the number of loaded speeches and number of max. speeches
+		numDisplayedSpeeches = {}, // for every entity stores the number of loaded speeches and number of max. speeches
+		defaultNumDisplayedEntities = 20, // controll how many entities/ speeches are loaded initially and are loaded by one click on "load more"
+		defaultNumDisplayedSpeeches= 20,
+		entSelectorNrs = {}; // stores the (number) id for every entity that is currently displayed (because the entity ids sometimes cannot be used as jquery selectors)
 	console.log("Parameters: POV: " + POV);
 	
 	
@@ -35,13 +39,10 @@ $(document).ready(function(){
 		searchText = input.val();
 		form.addClass('active');
 		console.log("searched text: " + input.val());
-		//TODO query importance for all visible links
-		// update the links
-		d3.select("#treeContainer").select("#svg").selectAll("path.link")
-			//TODO set stroke-width according to importance value returned from query
-			.attr("style", function(d) { $.when(pathStrokeWidth(d)).done(function(strokewidth){
-				console.log(strokewidth)});  return pathStrokeWidth(d);});
-		});
+
+		// set the path stroke widths
+		setPathStrokeWidths(searchText);
+	});
 
 	
 	//*** sidebar ***
@@ -221,7 +222,7 @@ function update(source) {
 	.each(getSize)
 	.style("font-size", function(d) { return d.scale + "px"; })*/
 	.style("font-size", "15px")
-	.attr("class", "hyper").on("click", loadSpeeches)
+	.attr("class", "hyper").on("click", function(d) {loadSpeeches(d.id);})
 	// only show complete category name on mouseover
 	.on('mouseover', function(d){
 		d3.select(this).text(function(d) { return d.name; });
@@ -269,14 +270,17 @@ function getSize(d) {
 
   // Update the links…
   var link = vis.selectAll("path.link")
-	.attr("style", function(d) {return pathStrokeWidth(d);})
+	//TODO need this at all?
+	//.attr("style", function(d) {return "stroke-width: 20px"; //pathStrokeWidth(d);
+	//})
       .data(tree.links(nodes), function(d) { 
-	  //console.log(d.target.id);
 	  return d.target.id; });
 
   // Enter any new links at the parent's previous position.
   link.enter().insert("svg:path", "g")
       .attr("class", "link")
+	  // set the link ids
+	  .attr("id", function(d){ return ("link" + d.target.id)})
       .attr("d", function(d) {
         var o = {x: source.x0, y: source.y0};
         return diagonal({source: o, target: o});
@@ -287,7 +291,22 @@ function getSize(d) {
 
 	// set style according to importance of the target node for search term
 	// do not do this in link.enter() because style has to affect all links, not only newly entered ones
-	link.attr("style", function(d) {return pathStrokeWidth(d);});
+	//link.attr("style", function(d) {return "stroke-width: 20px";//pathStrokeWidth(d)
+	//;});
+	setPathStrokeWidths();
+	
+
+	/*
+	TODO: get all targets for which we need a score like this:
+	var linkIds = nodes.map(function(d){return (d.id);});
+	console.log("linkIds");
+	console.log(linkIds);
+	console.log("link");
+	console.log(link);
+	link.forEach(function(d) {console.log(d.target.id);});
+	link.forEach(function(d) {setPathStrokeWidth(this, d);});
+	//setPathStrokeWidth(link, d);*/
+	
   // Transition links to their new position.
   link.transition()
       .duration(duration)
@@ -300,7 +319,8 @@ function getSize(d) {
         var o = {x: source.x, y: source.y};
         return diagonal({source: o, target: o});
       })
-	  .attr("style", function(d) {return pathStrokeWidth(d);})
+	  //TODO do need this at all?
+	  //.attr("style", function(d) {return pathStrokeWidth(d);})
       .remove();
 
   // Stash the old positions for transition.
@@ -452,28 +472,40 @@ function toggle(d) {
     d._children = null;
   }
 }	
-	
-		function loadSpeeches(d) {
-			console.log("load speeches for " + d.id);
-		if (  d.id != currentCategory) {
-		// remove the old terms (all childs of the accordion)
-		var accordion = $("#ResultsAccordion");
-		$('div[name=NE]').remove();
+	/*
+	loads the entities (and their speeches) for a given catId
+	*/
+		function loadSpeeches(catId, startFromEnt = 0) {
+			console.log("load speeches for " + catId);
+			// load new entities if a new category was selected or we want more entities for this category
+		if (  (catId != currentCategory) || (startFromEnt != 0)) {
+			var accordion = $("#ResultsAccordion");
+			
+			// only remove the old terms if we query the entities for a new category
+			if (catId != currentCategory) {
+				// remove the old terms (all childs of the accordion)
+				$('div[name=NE]').remove();
+				entSelectorNrs = {}
+			}
 
 		// fill with the new terms
-		var id = 0;
+		var id = startFromEnt;
 		//TODO load NEs here
 			//var accordion = $("#ResultsAccordion");
-			$.when(getNEs(d.id, 10)).done(function(NEs){
-				//console.log("requested NEs");
-				//console.log(NEs);
-				NEs.forEach(function (n) {
+			$.when(getNEs(catId, startFromEnt+ defaultNumDisplayedEntities)).done(function(NEs){
+				console.log("requested NEs");
+				console.log(NEs);
+				//TODO remove .slice(startFromEnt)
+				NEs.slice(startFromEnt).forEach(function (n) {
 			//d.NEs.forEach(function(n) {
 					//console.log("Add a NE entry" + n.name);
 					
 					var NE = $('<div />')
+						.attr("id", "NE" + id)
 						.attr("name", "NE") // each name should only occur once
 						.attr("class", "panel panel-default");
+					
+					entSelectorNrs[n.id] = id;					
 
 						
 					//content of NE heading - text of NE, onClick opens the list
@@ -495,76 +527,58 @@ function toggle(d) {
 					
 					// this is the collapsible list
 					var collapsible = $('<div />')
+					//TODO check if ids work
 						.attr("id", id)
 						.attr("class", "panel-collapse collapse");
 					
 					var listGroup = $('<div />')
 						.attr("class", "list-group");
+					
+					// append this NE to the accordion		
+					accordion.append(NE.append(collapsible.append(listGroup)));
 										
-					// list inside the collapsible
-					//var list = $('<ul />')
-						//.attr("style", "list-style-type:none");
-					//	.attr("style", "collapse panel-collapse");
-
-					// for each href add a list entry
-					$.when(getSpeeches(n.id, 10)).done(function(speeches){
-						numDisplayedSpeeches[n.id] = speeches.length;
-						
-						//console.log("speeches");
-						//console.log(speeches);
-						//n.links.forEach(function (l) {
-						speeches.forEach(function (l) {
-							//console.log("Add a list entry" + l.name);
-							var listEntry = $('<div />')
-								.attr("class", "list-group-item");
-							var listEntryLink = $('<a />')
-							//TODO give some unique ids- don't need IDs?
-							//.attr("id", l.name)
-							.text(getFixedLengthName(l.title, 40) + " (" + l.frequency + ")")
-							.on('mouseover', function(d){
-								d3.select(this).text(function(d) { return l.title + " (" + l.frequency + ")"; });
-								})
-							.on('mouseout', function(d){
-							  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40) + " (" + l.frequency + ")"; });
-							})
-							.attr('href', buildLink(l.id, n.name))
-							.attr("target", "_blank"); // opens speech in new tab
-							listEntry.append(listEntryLink);
-							listGroup.append(listEntry);
-							//list.append(listEntry)
-						});
-						// add load more button if necessary
-						$.when(getNumSpeeches(n.id)).done(function(num) {
-							console.log("num speeches " + num);
-							if (num > numDisplayedSpeeches[n.id]) {
-								//add load more button
-								var listEntryLoadMore = $('<button> Load more speeches</button>')
-									.attr("class", "list-group-item info list-group-item-action")
-									.on("click", function() { loadMoreSpeeches(n.id)});
-								listGroup.append(listEntryLoadMore);
-							}
-						});						
-					});
-				
-
-						
-				// append this NE to the accordion		
-				accordion.append(NE.append(collapsible.append(listGroup)));
+					//TODO check if this works
+					//loadSpeechesForEntity(listGroup, n.id, n.name);
+					loadSpeechesForEntity(n.id, n.name);
+					
 				// increment collapsible ID
 				id++;
 			
 				});
 				numDisplayedEntities = id;
+				
 				//TODO determine whether load more button or not
-				$.when(getNumEntities(d.id)).done(function(num) {
+				$.when(getNumEntities(catId)).done(function(num) {
 					console.log("num entities " + num + " displayed "+ numDisplayedEntities);
 					if (num > numDisplayedEntities) {
-						//TODO add more button
-						var loadMoreNEs = $('<button> Load more entities </button>')
-							.attr("name", "loadMore") // each name should only occur once
-							.attr("class", "panel panel-info")
-							.attr("type", "button")
-							.on("click", function() {loadMoreEntities(d.id)});
+						
+						var loadMoreNEs = $('<div />')
+						.attr("id", "loadMoreNEs")
+						.attr("name", "loadMoreNEs") // each name should only occur once
+						.attr("class", "panel panel-info")
+						.attr("style", "cursor: pointer");
+
+						
+					//content of NE heading - text of NE, onClick opens the list
+					var a = $('<div />')
+					//.attr('href', "#"+id)// reference to the item that contains the list
+					.attr("name", "loadMoreButton")
+					.text("Load more entities")
+					//.attr("class", "list-group-item info list-group-item-action")
+					.on("click", function() {loadMoreEntities(catId)})
+					//.attr("data-toggle", "collapse")
+					//.attr("data-parent", "#accordion")
+					;
+					
+					/*var loadMoreNEs_title = $('<div />')
+						.attr("class", "panel-title")
+						.append(a);*/
+						
+					var loadMoreNEs_heading = $('<div />')
+						.attr("class", "panel-heading")
+						.append(a);
+				
+					loadMoreNEs.append(loadMoreNEs_heading);
 					}
 					accordion.append(loadMoreNEs);
 				});
@@ -575,61 +589,196 @@ function toggle(d) {
 		if ( $("#sidePanel" ).is( ":hidden" )) {
 			openSidePanel();
 		};
-		
-		/*
-		creates the link to a speech
-		*/
-		function buildLink(speechId, entity) {
-			// target pattern: http://resolver.politicalmashup.nl/debateid?view=html&q="entityname"#speechid
-			var delimiter = '.',
-				end = 5,
-				split = speechId.split(delimiter),
-				debateId = split.slice(0, end).join(delimiter);
-			//console.log(debateId, speechId);
-			return "http://resolver.politicalmashup.nl/"+debateId+"?view=html&q=\""+entity+"\"#"+speechId;
 		}
-				}
 				
-				//safe the currentCategory so we don't have to load it again if node is clicked again immediatly afterwards
-				currentCategory = d.id;
-	}
-	
-	function loadMoreSpeeches(entity) {
-		console.log("load more speeches for");
-		console.log(entity);
-	}
-	
-		
-	function loadMoreEntities(category) {
-		console.log("load more entities for");
-		console.log(category);
+		//save the currentCategory so we don't have to load it again if node is clicked again immediatly afterwards
+		currentCategory = catId;
 	}
 	
 	/*
-	for a link with specified target.id returns the path stroke-width
-	if there is a search text, queries for the importance of this text, else returns the default
+	loads the speeches for a given entity
 	*/
-	function pathStrokeWidth(d) {
-		//console.log(searchText);
-		//console.log(d.target.id);
-		var strokeWidth = 1;
-		if (searchText != "") {
-			console.log("performed search");
-			$.when(getSearchScores(searchText, d.target.id)).done(function(score){
-				console.log("rawscore " + score.rawscore);
-				if (score.rawscore > 0) {
-					//TODO log here also good?
-					//strokeWidth = score.rawscore*Math.pow(10,4);
-					strokeWidth = score.rawscore;
-					console.log("stroke width: " + strokeWidth);
-					//return "stroke-width: " +strokeWidth +"px";
-					//return "stroke-width: " +20+"px";
-					strokeWidth = score.rawscore;
-				}
-			});
-		}
-		return "stroke-width: "+strokeWidth + "px";
+	function loadSpeechesForEntity (entId, entName, startFromSpeech=0){
+		console.log("load speeches for entity" + entId);
+		// this is the element to append the speeches to
+		var listGroup = d3.select("#NE"+entSelectorNrs[entId]).select(".list-group");
+		// remove the old load more button (if there was one)
+		listGroup.select("#loadMoreSpeeches").remove();
+		
+				// id of first newly added speech is 0 if no speeches were loaded before
+				var speechId = startFromSpeech;
+					$.when(getSpeeches(entId, startFromSpeech + defaultNumDisplayedSpeeches)).done(function(speeches){
+						//TODO change if only get a slide then do it like uncommented
+						//numDisplayedSpeeches[entId] = startFromSpeech + speeches.length;
+						numDisplayedSpeeches[entId] = speeches.length;
+						
+						//console.log("speeches");
+						//console.log(speeches);
+						//n.links.forEach(function (l) {
+							//TODO remove .slice(startFromSpeech)
+						speeches.slice(startFromSpeech).forEach(function (l) {
+							//console.log("Add a list entry" + l.name);
+							/*
+							var listEntry = $('<div />')
+								.attr("class", "list-group-item")
+								.attr("id", "speech" + speechId);
+								
+							var listEntryLink = $('<a />')
+								//TODO give some unique ids- don't need IDs?
+								//.attr("id", l.name)
+								.text(getFixedLengthName(l.title, 40) + " (" + l.frequency + ")")
+								.on('mouseover', function(d){
+									d3.select(this).text(function(d) { return l.title + " (" + l.frequency + ")"; });
+									})
+								.on('mouseout', function(d){
+								  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40) + " (" + l.frequency + ")"; });
+								})
+								.attr('href', buildLink(l.id, entName))
+								.attr("target", "_blank"); // opens speech in new tab
+							
+							listEntry.append(listEntryLink);
+							
+							console.log("listGroup");
+							console.log(listGroup);
+							
+							// works
+							listGroup.append("p");
+							console.log("listEntry");
+							console.log(listEntry);
+							
+							
+							// does not work
+							listGroup.append($('<div />'));
+							listGroup.append(listEntry);
+							
+							speechId ++;*/
+							
+							//console.log("Add a list entry" + l.name);
+							listGroup.append("div")
+								.attr("class", "list-group-item")
+								.attr("id", "speech" + speechId)
+								.append("a")
+									//TODO give some unique ids- don't need IDs?
+									//.attr("id", l.name)
+									.text(getFixedLengthName(l.title, 40) + " (" + l.frequency + ")")
+									.on('mouseover', function(d){
+										d3.select(this).text(function(d) { return l.title + " (" + l.frequency + ")"; });
+										})
+									.on('mouseout', function(d){
+									  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40) + " (" + l.frequency + ")"; });
+									})
+									.attr('href', buildLink(l.id, entName))
+									.attr("target", "_blank"); // opens speech in new tab
+							
+							//list.append(listEntry)
+							speechId ++;
+							
+						});
+						// add load more button if necessary
+						$.when(getNumSpeeches(entId)).done(function(num) {
+							console.log("num speeches " + num);
+							if (num > numDisplayedSpeeches[entId]) {
+								//add load more button
+								listGroup.append("div")
+									.attr("id", "loadMoreSpeeches")
+									.text("Load more speeches")
+									.attr("style", "cursor: pointer")
+									.attr("class", "list-group-item list-group-item-info list-group-item-action")
+									.on("click", function() { loadMoreSpeeches(entId, entName)});
+								/*
+								var listEntryLoadMore = $('<div/>')
+									.attr("id", "loadMoreSpeeches")
+									.text("Load more speeches")
+									.attr("style", "cursor: pointer")
+									.attr("class", "list-group-item list-group-item-info list-group-item-action")
+									.on("click", function() { loadMoreSpeeches(entId, entName)});
+								listGroup.append(listEntryLoadMore);*/
+							}
+						});						
+					});
+	}
+	
+	/*
+	creates the link to a speech
+	*/
+	function buildLink(speechId, entity) {
+		// target pattern: http://resolver.politicalmashup.nl/debateid?view=html&q="entityname"#speechid
+		var delimiter = '.',
+			end = 5,
+			split = speechId.split(delimiter),
+			debateId = split.slice(0, end).join(delimiter);
+		//console.log(debateId, speechId);
+		return "http://resolver.politicalmashup.nl/"+debateId+"?view=html&q=\""+entity+"\"#"+speechId;
+	}
 
+	function LoadMoreSpeechesForEntity() {
+		
+	}
+	
+	
+	function loadMoreSpeeches(entId, entName) {
+		//TODO use this code: http://stackoverflow.com/questions/28249941/how-to-insert-after-a-sibling-element-in-d3-js
+		// use: numDisplayedSpeeches[entity.id], insert after speech from "select(#NE0).select(#speechNumDisplayedSpeeches)"
+		console.log("load more speeches for");
+		console.log(entId);
+		var startFrom = numDisplayedSpeeches[entId];
+		loadSpeechesForEntity(entId, entName, startFrom);
+		
+	}
+	
+		
+	function loadMoreEntities(catId) {
+		// use: numDisplayedEntities
+		// insert after speech from "select(#NE0)
+		console.log("load more entities for");
+		console.log(catId);
+		// load the additional entities + their speeches
+		// remove the load more button
+		d3.select("#loadMoreNEs").remove();
+		loadSpeeches(catId, numDisplayedEntities);
+	}
+	
+	/*
+	sets the thickness of the paths/links between the nodes
+	*/
+	function setPathStrokeWidths(searchText="") {		
+		if (searchText != "") {
+		// hack: collect all target ids to be able to request them in the ajax query
+		var targetIds = [];
+		d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.id); return this.id;});
+		console.log("target ids");
+		console.log(targetIds);
+
+		//TODO pass list as arguments: http://stackoverflow.com/questions/28855763/how-to-pass-a-list-of-ids-in-a-ajax-request-to-the-server-in-mvc
+		targetIds.forEach(function(id) {
+				console.log("query search score for searchText" + searchText + " catId " + id);
+				var request = $.ajax( {
+					url: "http://u027720.hum.uva.nl:8080/flask/dosearchallcat",
+					data: {query: searchText, catid: id},
+					dataType: "json",
+				} );
+				$.when(request).done(function (scores) {
+					//TODO check which one to use
+					var score = scores.normalizedscore,
+						strokeWidthValue;
+					if (score > 0) {
+						console.log("score for " + id);
+						console.log(scores);
+						strokeWidthValue = score;
+					}
+					else {
+						strokeWidthValue = defaultPathThickness;
+					}
+					// set the new path thickness
+						//d3.select("#link"+id).attr("style", function(d) {return strokeWidthValue;});
+						d3.select("#link"+id).attr("style", "stroke-width: " + strokeWidthValue + "px");
+				});
+		});
+		}
+		// no search text, set stroke widths to default
+		else {
+			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("style", "stroke-width: " + defaultPathThickness + "px");
+		}
 	}
 	
 	/*
