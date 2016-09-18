@@ -93,9 +93,6 @@ data on Wikipedia categories.
 		The entry point to the WikiCat Browser is the start page on which you have to enter the point of view from which you want to explore the parliamentary data.
 		The point of view must correspond to a Wikipedia category, but no worries, the autocomplete function of the search box will help you find a suitable category for your interest.
 		
-		Furthermore, you can restrict the date range of the debates.
-		If you don't speficy start and/or end year, all debates from 1960-2015 are used.
-		
 		Hitting enter in the search box or clicking on the search icon will load the next page on which you can browse the data along the Wikipedia categories in the subtree below your point of view.
 		Loading the second page may take a while.
 	<h2>Browse Debates</h2>
@@ -105,14 +102,20 @@ data on Wikipedia categories.
 	To browse through the tree, click on a category node to expand its children.
 	The size of a node lets you know how many debates belong to this category or any of its subcategories.
 	The color of the node corresponds to the average of the date of the debates that belong to this category.
-	Red = recent, blue = older.
+	A dark read ndoe means the debates that belong to it are very recent, light yellow nodes denote categories with older speeches.
 	Clicking on the name of a node loads the list of the top-20 named entities of debates in this category in the panel in the right side.
-	<!-- ordering of list of NEs?-->
+	They are ordered according to the number of debates that contain this named entity.
+	If there are more entities for the category than currently displayed, you can load more by clicking on the "Load more entities" button at the end of the debate list.
+	The button will remain present as long as there are more entities that can be be loaded.
 	
 	<h3>Select Debates according to Named Entities</h3>
-	If the name of a node was selected, the panel at the right side displays the list of the top-20 named entities of debates in this category.
-	Clicking on a named entity toggles the list of all debates in which the named entity occurs. <!-- we cannot really display all debates -->
+	If the name of a node is selected, the panel at the right side displays the list of the top-20 named entities of debates in this category.
+	Clicking on a named entity toggles the list of the top-20 debates in which the named entity occurs. <!-- we cannot really display all debates -->
 	By clicking on a debate, the full text of the debate will open in a new window.
+	They are ordered by the number of times the entity appears in them.
+	This number is also displayed in brackets after the title of the debate.
+	If there are more debates for the named entity than currently displayed, you can load more by clicking on the "Load more debates" button at the end of the debate list.
+	The button will remain present as long as there are more debates that can be be loaded.
 	
 	<h3>Search for Debates with a Free Text Query</h3>
 	To give you further guidance when exploring the category tree, you can enter a free text query in the search box at the top.

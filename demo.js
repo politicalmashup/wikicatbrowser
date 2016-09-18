@@ -681,7 +681,7 @@ function toggle(d) {
 								//add load more button
 								listGroup.append("div")
 									.attr("id", "loadMoreSpeeches")
-									.text("Load more speeches")
+									.text("Load more debates")
 									.attr("style", "cursor: pointer")
 									.attr("class", "list-group-item list-group-item-info list-group-item-action")
 									.on("click", function() { loadMoreSpeeches(entId, entName)});
@@ -717,10 +717,8 @@ function toggle(d) {
 	
 	
 	function loadMoreSpeeches(entId, entName) {
-		//TODO use this code: http://stackoverflow.com/questions/28249941/how-to-insert-after-a-sibling-element-in-d3-js
-		// use: numDisplayedSpeeches[entity.id], insert after speech from "select(#NE0).select(#speechNumDisplayedSpeeches)"
-		console.log("load more speeches for");
-		console.log(entId);
+		/*console.log("load more speeches for");
+		console.log(entId);*/
 		var startFrom = numDisplayedSpeeches[entId];
 		loadSpeechesForEntity(entId, entName, startFrom);
 		
@@ -730,8 +728,8 @@ function toggle(d) {
 	function loadMoreEntities(catId) {
 		// use: numDisplayedEntities
 		// insert after speech from "select(#NE0)
-		console.log("load more entities for");
-		console.log(catId);
+		/*console.log("load more entities for");
+		console.log(catId);*/
 		// load the additional entities + their speeches
 		// remove the load more button
 		d3.select("#loadMoreNEs").remove();
@@ -746,8 +744,8 @@ function toggle(d) {
 		// hack: collect all target ids to be able to request them in the ajax query
 		var targetIds = [];
 		d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.id); return this.id;});
-		console.log("target ids");
-		console.log(targetIds);
+		/*console.log("target ids");
+		console.log(targetIds);*/
 
 		//TODO pass list as arguments: http://stackoverflow.com/questions/28855763/how-to-pass-a-list-of-ids-in-a-ajax-request-to-the-server-in-mvc
 		targetIds.forEach(function(id) {
