@@ -81,7 +81,8 @@ def getspeechtitle(speechid):
     logger.error("Connection refused")
     logger.error("curl -XGET \'" + str(baseuri) + "\' -d \'" + str(query) + "\'")
 
-  return title[:40] + "..."
+  # return title[:40] + "..."
+  return title
 
 
 

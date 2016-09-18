@@ -32,7 +32,8 @@ def about():
 @app.route('/getallcats')
 def getallcats():
   app.logger.info('gets all cats: ' + request.path)
-  cats_json = json.dumps(graph_handler.categories, default=set_default)
+  cats =[c.replace('_', ' ') for c in graph_handler.categories]
+  cats_json = json.dumps(cats, default=set_default)
   return cats_json
 
 
@@ -43,7 +44,7 @@ def getcats():
     return 'no cat is given...\n'
   substr = request.args.get('substr')
   catlist = list(graph_handler.categories)
-  match_cats = [s for s in catlist if substr.lower() in s.lower()]
+  match_cats = [s.replace('_', ' ') for s in catlist if substr.lower() in s.replace('_', ' ').lower()]
   match_cats_json = json.dumps(match_cats)
   return match_cats_json
 
@@ -62,13 +63,60 @@ def getsubnodes():
     type = "terminal"
     if id in graph_handler.catedges:
       type = "non-terminal"
+    name = id.replace('_', ' ')
     importance = scores_handler.catscores[id]["importance"]
     recency = scores_handler.catscores[id]["recency"]
-    node = {"id": id, "type":type, "importance":importance, "recency":recency}
+    node = {"name":name, "id": id, "type":type, "importance":importance, "recency":recency}
     subnodes.append(node)
   subnodes_json = json.dumps(subnodes)
   return subnodes_json
 
+
+@app.route('/getcatinfo', methods=['GET'])
+def getcatinfo():
+  app.logger.info('get catinfo request: ' + request.path)
+  ################
+  if 'catid' not in request.args:
+    return 'no catid is given...\n'
+  catid = request.args.get('catid')
+  if catid not in graph_handler.categories:
+    return 'catid not found...\n'
+  importance = scores_handler.catscores[catid]["importance"]
+  recency = scores_handler.catscores[catid]["recency"]
+  name = catid.replace('_', ' ')
+  type = "terminal"
+  if catid in graph_handler.catedges:
+    type = "non-terminal"
+  node = {"name":name,  "type":type, "importance":importance, "recency":recency}
+  node_json = json.dumps(node)
+  return node_json
+
+
+@app.route('/getentnum', methods=['GET'])
+def getentnum():
+  app.logger.info('get ent num request: ' + request.path)
+  ################
+  if 'catid' not in request.args:
+    return 'no catid is given...\n'
+  catid = request.args.get('catid')
+  if catid not in graph_handler.categories:
+    return 'catid not found...\n'
+  entnum = len(graph_handler.catEnt[catid])
+  return str(entnum)
+
+
+@app.route('/getspeechnum', methods=['GET'])
+def getspeechnum():
+  app.logger.info('get speech num request: ' + request.path)
+  ################
+  if 'entid' not in request.args:
+    return 'no entid is given...\n'
+  ################
+  entid = request.args.get('entid')
+  if entid not in graph_handler.entities:
+    return 'entid not found...\n'
+  speechnum = len(scores_handler.entSpeech["@_" + entid])
+  return str(speechnum)
 
 
 @app.route('/getsubents', methods=['GET'])
@@ -84,13 +132,15 @@ def getsubents():
     size = int(request.args.get('size'))
   ################
   catid = request.args.get('catid')
+  print(catid)
   if catid not in graph_handler.categories:
     return 'catid not found...\n'
   subents = []
   subentsid = graph_handler.catEnt[catid]
   for entid in subentsid:
     speechNum = len(scores_handler.entSpeech[entid])
-    ent = {"id": entid.replace("@_","").strip(), "speechNum":speechNum }
+    name = entid.replace("@_","").replace('_', ' ')
+    ent = {"name":name, "id": entid.replace("@_","").strip(), "speechNum":speechNum }
     subents.append(ent)
     sorted_subents = sorted(subents, key=lambda k: k['speechNum'], reverse=True)
   subents_json = json.dumps(sorted_subents[:size])
@@ -137,10 +187,23 @@ def dosearchallcat():
   ################
   scores_handler.setcatscores_search(qString)
   catscores_search = scores_handler.catscores_search
-  catscores_search_list = []
-  for catId,score in catscores_search.items():
-    catscores_search_list.append({"id" : catId, "score" : score})
-  catscores_search_json = json.dumps(catscores_search_list)
+  if 'catid' in request.args:
+    cid = request.args.get('catid')
+    if cid not in graph_handler.categories:
+      return 'catid not found...\n'
+    catscore = {"rawscore" : catscores_search[cid],
+                "normalizedscore" : scores_handler.catscores_search_normalized[cid],
+                "logscore" : scores_handler.catscores_search_log[cid]}
+    catscores_search_json = json.dumps(catscore)
+  else:
+    catscores_search_list = []
+    for catId, score in catscores_search.items():
+      # catscores_search_list.append({"id": catId, "score": score})
+      catscores_search_list.append({"id": catId, "rawscore": catscores_search[catId],
+      "normalizedscore": scores_handler.catscores_search_normalized[catId],
+      "logscore": scores_handler.catscores_search_log[catId]})
+
+    catscores_search_json = json.dumps(catscores_search_list)
   return catscores_search_json
 
 if __name__ == "__main__":
