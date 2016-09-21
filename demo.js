@@ -16,7 +16,8 @@ $(document).ready(function(){
 	var startYear =  urlParam('start') != '' ?  urlParam('start') : defaultStartYear;
 	var endYear = urlParam('end') != '' ?  urlParam('end') : defaultEndYear;
 */
-	var defaultPathThickness=1;
+	var minPathThickness=1.
+		maxPathThickness=25;
 	var POV = urlParam('POV') != '' ?  urlParam('POV') : "Europese_Unie";
 	var searchText = "";
 	// keeps the category id to which the currently loaded speeches belong
@@ -27,6 +28,9 @@ $(document).ready(function(){
 		defaultNumDisplayedSpeeches= 20,
 		entSelectorNrs = {}; // stores the (number) id for every entity that is currently displayed (because the entity ids sometimes cannot be used as jquery selectors)
 	console.log("Parameters: POV: " + POV);
+	// be able to identify the links via a unique id
+	var linkCounter = 0,
+		linkIds = {};
 	
 	
 	
@@ -280,7 +284,11 @@ function getSize(d) {
   link.enter().insert("svg:path", "g")
       .attr("class", "link")
 	  // set the link ids
-	  .attr("id", function(d){ return ("link" + d.target.id)})
+	  .attr("id", function(d){
+		  // assign id to this link
+		  linkIds[d.target.id] = linkCounter;
+		  linkCounter++;
+		  return ("link" + (linkCounter-1))})
       .attr("d", function(d) {
         var o = {x: source.x0, y: source.y0};
         return diagonal({source: o, target: o});
@@ -293,7 +301,7 @@ function getSize(d) {
 	// do not do this in link.enter() because style has to affect all links, not only newly entered ones
 	//link.attr("style", function(d) {return "stroke-width: 20px";//pathStrokeWidth(d)
 	//;});
-	setPathStrokeWidths();
+	setPathStrokeWidths(searchText);
 	
 
 	/*
@@ -404,16 +412,6 @@ function getSpeeches( request, maxNumber=100) {
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubspeech",
 					data: {entid: request, size: maxNumber},
-					dataType: "json",
-				} );
-};
-
-function getSearchScores( searchText, catId) {
-
-				console.log("query search score for searchText" + searchText + " catId " + catId);
-				return $.ajax( {
-					url: "http://u027720.hum.uva.nl:8080/flask/dosearchallcat",
-					data: {query: searchText, catid: catId},
 					dataType: "json",
 				} );
 };
@@ -739,43 +737,45 @@ function toggle(d) {
 	/*
 	sets the thickness of the paths/links between the nodes
 	*/
-	function setPathStrokeWidths(searchText="") {		
+	function setPathStrokeWidths(searchText) {		
 		if (searchText != "") {
-		// hack: collect all target ids to be able to request them in the ajax query
-		var targetIds = [];
-		d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.id); return this.id;});
-		/*console.log("target ids");
-		console.log(targetIds);*/
+			//collect all target ids to be able to request them in the ajax query
+			var targetIds = [];
+			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.id); return this.id;});
+			/*console.log("target ids");
+			console.log(targetIds);*/
 
+			var scoresRequest = $.ajax( {
+				url: "http://u027720.hum.uva.nl:8080/flask/dosearch",
+				data: {query: searchText, catid: targetIds.join("|")},
+				dataType: "json",
+			});
 		//TODO pass list as arguments: http://stackoverflow.com/questions/28855763/how-to-pass-a-list-of-ids-in-a-ajax-request-to-the-server-in-mvc
-		targetIds.forEach(function(id) {
-				console.log("query search score for searchText" + searchText + " catId " + id);
-				var request = $.ajax( {
-					url: "http://u027720.hum.uva.nl:8080/flask/dosearchallcat",
-					data: {query: searchText, catid: id},
-					dataType: "json",
-				} );
-				$.when(request).done(function (scores) {
-					//TODO check which one to use
-					var score = scores.normalizedscore,
-						strokeWidthValue;
-					if (score > 0) {
-						console.log("score for " + id);
-						console.log(scores);
-						strokeWidthValue = score;
-					}
-					else {
-						strokeWidthValue = defaultPathThickness;
-					}
-					// set the new path thickness
-						//d3.select("#link"+id).attr("style", function(d) {return strokeWidthValue;});
-						d3.select("#link"+id).attr("style", "stroke-width: " + strokeWidthValue + "px");
+		
+
+			$.when(scoresRequest).done(function (scores) {
+				targetIds.forEach(function(id) {
+					console.log("query search score for searchText" + searchText + " catId " + id);
+				//TODO check which one to use
+				var score = scores[id].normalizedscore,
+					strokeWidthValue;
+					console.log("score for " + id);
+					console.log(scores[id]);
+					strokeWidthValue = Math.min((score*maxPathThickness*2)+minPathThickness, maxPathThickness);
+				if (score == 0) {
+					// link ids = link+target.name
+					d3.select("#link"+linkIds[id]).attr("style", "stroke: " + "#ddd");
+				}
+				// set the new path thickness
+					//d3.select("#link"+id).attr("style", function(d) {return strokeWidthValue;});
+					d3.select("#link"+linkIds[id]).attr("style", "stroke-width: " + strokeWidthValue + "px");
 				});
-		});
+			});
+		
 		}
 		// no search text, set stroke widths to default
 		else {
-			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("style", "stroke-width: " + defaultPathThickness + "px");
+			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("style", "stroke-width: " + minPathThickness + "px");
 		}
 	}
 	

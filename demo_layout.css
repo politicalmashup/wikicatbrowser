@@ -32,7 +32,8 @@ own styles for the demo
 
 	.link {
 	  fill: none;
-	  stroke: #ccc;
+	stroke: #888;
+	  /*stroke: #ccc;
 	  /*stroke-width: 2px; stroke-width is now set dynamically according to search text*/
 	}
 
@@ -102,7 +103,7 @@ a:hover {
 
 path.link {
   fill: none;
-  stroke: #ccc;
+  stroke: #888;
   stroke-width: 1.5px;
 }
 
