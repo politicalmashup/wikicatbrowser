@@ -120,7 +120,9 @@ var vis = d3.select("#treeContainer").append("svg:svg")
 	zm.translate([m[3],  h/2]);
 
 //load info for the root node
+$("#load").show();
 d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(json) {
+	$("#load").hide();
 	// add the category id to the json
 	json["id"] = POV;
 	root = json;
@@ -393,6 +395,7 @@ function getSize(d) {
 }
 
 function getChildren( request) {
+				//$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubnodes",
 					data: "catid="+request,
@@ -400,7 +403,8 @@ function getChildren( request) {
 				} );
 };
 
-function getNEs( request, maxNumber = 100) {
+function getNEs( request, maxNumber = defaultNumDisplayedEntities) {
+				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubents",
 					data: {catid: request, size: maxNumber},
@@ -408,7 +412,8 @@ function getNEs( request, maxNumber = 100) {
 				} );
 };
 
-function getSpeeches( request, maxNumber=100) {
+function getSpeeches( request, maxNumber=defaultNumDisplayedSpeeches) {
+				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubspeech",
 					data: {entid: request, size: maxNumber},
@@ -417,6 +422,7 @@ function getSpeeches( request, maxNumber=100) {
 };
 
 function getNumEntities( catId) {
+				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getentnum",
 					data: {catid: catId},
@@ -426,6 +432,7 @@ function getNumEntities( catId) {
 
 
 function getNumSpeeches( entId) {
+				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getspeechnum",
 					data: {entid: entId},
@@ -459,6 +466,7 @@ function toggle(d) {
 		tree(newnodes);
 		d.children = newnodes[0];
 		update(d);
+		$("#load").hide();
 	});
 	}
 	//console.log(d.name);
@@ -579,6 +587,7 @@ function toggle(d) {
 					loadMoreNEs.append(loadMoreNEs_heading);
 					}
 					accordion.append(loadMoreNEs);
+					$("#load").hide();
 				});
 				
 			});
@@ -605,7 +614,9 @@ function toggle(d) {
 		
 				// id of first newly added speech is 0 if no speeches were loaded before
 				var speechId = startFromSpeech;
+				//$("#load").show();
 					$.when(getSpeeches(entId, startFromSpeech + defaultNumDisplayedSpeeches)).done(function(speeches){
+						//$("#load").hide();
 						//TODO change if only get a slide then do it like uncommented
 						//numDisplayedSpeeches[entId] = startFromSpeech + speeches.length;
 						numDisplayedSpeeches[entId] = speeches.length;
@@ -692,6 +703,7 @@ function toggle(d) {
 									.on("click", function() { loadMoreSpeeches(entId, entName)});
 								listGroup.append(listEntryLoadMore);*/
 							}
+							$("#load").hide();
 						});						
 					});
 	}
@@ -752,7 +764,7 @@ function toggle(d) {
 			});
 		//TODO pass list as arguments: http://stackoverflow.com/questions/28855763/how-to-pass-a-list-of-ids-in-a-ajax-request-to-the-server-in-mvc
 		
-
+			//$("#load").show();
 			$.when(scoresRequest).done(function (scores) {
 				targetIds.forEach(function(id) {
 					console.log("query search score for searchText" + searchText + " catId " + id);
@@ -770,6 +782,7 @@ function toggle(d) {
 					//d3.select("#link"+id).attr("style", function(d) {return strokeWidthValue;});
 					d3.select("#link"+linkIds[id]).attr("style", "stroke-width: " + strokeWidthValue + "px");
 				});
+				//$("#load").hide();
 			});
 		
 		}

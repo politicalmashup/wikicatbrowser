@@ -187,3 +187,24 @@ without getting horizontal scroll bar
 svg {
     pointer-events: all;
 }
+
+/* loading*/
+.hidden{   
+}
+#load{
+    position:absolute;
+    width:100%;
+    height:100%;
+    left:0;
+    top:0;
+    background:rgba(0,0,0,.5);
+	background-color: black;
+	opacity: 0.8;
+	z-index : 999;
+	display:none;
+}
+#load i{
+    position:absolute;    
+    left:50%;
+    top:50%;
+}
