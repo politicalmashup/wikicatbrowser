@@ -144,7 +144,8 @@ d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(j
   //toggle(root.children[1].children[2]);
   //toggle(root.children[9]);
   //toggle(root.children[9].children[0]);
-
+	// counter for node ids
+	var i = -1;
   update(root);
 
 });
@@ -165,7 +166,14 @@ function update(source) {
 
   // Update the nodes…
   var node = vis.selectAll("g.node")
-      .data(nodes, function(d) { return d.id; });
+      .data(nodes, function(d) {//TODO will this ever work?
+		  i++;console.log(i);
+		  var newId = d.id + i;
+		  console.log(newId);
+		  return d.id;//(d.id = ++i); //d.id;
+	  })
+	  //TODO check if this works
+	  .attr("catId", function(d) {return d.id;});
 	  
 	//console.log("recency scores");
 	//console.log(nodes.map(function(d){return d.recency;}));
@@ -776,7 +784,7 @@ function toggle(d) {
 		if (searchText != "") {
 			//collect all target ids to be able to request them in the ajax query
 			var targetIds = [];
-			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.id); return this.id;});
+			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.getAttribute("catId")); return this.id;}); //{targetIds.push(d.target.id); return this.id;});
 			/*console.log("target ids");
 			console.log(targetIds);*/
 
