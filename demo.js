@@ -228,7 +228,7 @@ function update(source) {
 	.each(getSize)
 	.style("font-size", function(d) { return d.scale + "px"; })*/
 	.style("font-size", "15px")
-	.attr("class", "hyper").on("click", function(d) {loadSpeeches(d.id);})
+	.attr("class", "hyper").on("click", function(d) {loadEntities(d.id);})
 	// only show complete category name on mouseover
 	.on('mouseover', function(d){
 		d3.select(this).text(function(d) { return d.name; });
@@ -481,8 +481,8 @@ function toggle(d) {
 	/*
 	loads the entities (and their speeches) for a given catId
 	*/
-		function loadSpeeches(catId, startFromEnt = 0) {
-			console.log("load speeches for " + catId);
+		function loadEntities(catId, startFromEnt = 0) {
+			console.log("load entities for " + catId);
 			// load new entities if a new category was selected or we want more entities for this category
 		if (  (catId != currentCategory) || (startFromEnt != 0)) {
 			var accordion = $("#ResultsAccordion");
@@ -491,6 +491,7 @@ function toggle(d) {
 			if (catId != currentCategory) {
 				// remove the old terms (all childs of the accordion)
 				$('div[name=NE]').remove();
+				$('#loadMoreNEs').remove();
 				entSelectorNrs = {}
 			}
 
@@ -519,7 +520,14 @@ function toggle(d) {
 					.attr('href', "#"+id)// reference to the item that contains the list
 					.text(n.name)
 					.attr("data-toggle", "collapse")
-					.attr("data-parent", "#accordion");
+					.attr("data-parent", "#accordion")
+					.attr("catId", n.id)
+					.attr("catName", n.name)
+					.on("click", function(event) {
+							console.log(event);
+							var NE = event.currentTarget;
+							loadSpeechesForEntity(NE.getAttribute("catId"), NE.getAttribute("catName"));
+						});;
 					
 					var NE_title = $('<div />')
 						.attr("class", "panel-title")
@@ -543,9 +551,8 @@ function toggle(d) {
 					// append this NE to the accordion		
 					accordion.append(NE.append(collapsible.append(listGroup)));
 										
-					//TODO check if this works
-					//loadSpeechesForEntity(listGroup, n.id, n.name);
-					loadSpeechesForEntity(n.id, n.name);
+					//TODO only load speeches if entity is clicked
+					//loadSpeechesForEntity(n.id, n.name);
 					
 				// increment collapsible ID
 				id++;
@@ -558,7 +565,7 @@ function toggle(d) {
 					console.log("num entities " + num + " displayed "+ numDisplayedEntities);
 					if (num > numDisplayedEntities) {
 						
-						var loadMoreNEs = $('<div />')
+						var loadMoreNEsButton = $('<div />')
 						.attr("id", "loadMoreNEs")
 						.attr("name", "loadMoreNEs") // each name should only occur once
 						.attr("class", "panel panel-info")
@@ -568,7 +575,6 @@ function toggle(d) {
 					//content of NE heading - text of NE, onClick opens the list
 					var a = $('<div />')
 					//.attr('href', "#"+id)// reference to the item that contains the list
-					.attr("name", "loadMoreButton")
 					.text("Load more entities")
 					//.attr("class", "list-group-item info list-group-item-action")
 					.on("click", function() {loadMoreEntities(catId)})
@@ -584,9 +590,9 @@ function toggle(d) {
 						.attr("class", "panel-heading")
 						.append(a);
 				
-					loadMoreNEs.append(loadMoreNEs_heading);
+					loadMoreNEsButton.append(loadMoreNEs_heading);
 					}
-					accordion.append(loadMoreNEs);
+					accordion.append(loadMoreNEsButton);
 					$("#load").hide();
 				});
 				
@@ -605,10 +611,12 @@ function toggle(d) {
 	/*
 	loads the speeches for a given entity
 	*/
-	function loadSpeechesForEntity (entId, entName, startFromSpeech=0){
-		console.log("load speeches for entity" + entId);
+	function loadSpeechesForEntity(entId, entName, startFromSpeech=0){
+		console.log("load speeches for entity " + entId + " start from " + startFromSpeech);
 		// this is the element to append the speeches to
 		var listGroup = d3.select("#NE"+entSelectorNrs[entId]).select(".list-group");
+		console.log("list group");
+		console.log(listGroup);
 		// remove the old load more button (if there was one)
 		listGroup.select("#loadMoreSpeeches").remove();
 		
@@ -616,6 +624,7 @@ function toggle(d) {
 				var speechId = startFromSpeech;
 				//$("#load").show();
 					$.when(getSpeeches(entId, startFromSpeech + defaultNumDisplayedSpeeches)).done(function(speeches){
+						
 						//$("#load").hide();
 						//TODO change if only get a slide then do it like uncommented
 						//numDisplayedSpeeches[entId] = startFromSpeech + speeches.length;
@@ -626,6 +635,7 @@ function toggle(d) {
 						//n.links.forEach(function (l) {
 							//TODO remove .slice(startFromSpeech)
 						speeches.slice(startFromSpeech).forEach(function (l) {
+							//console.log(l);
 							//console.log("Add a list entry" + l.name);
 							/*
 							var listEntry = $('<div />')
@@ -677,7 +687,19 @@ function toggle(d) {
 									  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40) + " (" + l.frequency + ")"; });
 									})
 									.attr('href', buildLink(l.id, entName))
-									.attr("target", "_blank"); // opens speech in new tab
+									.attr("target", "_blank") // opens speech in new tab
+									.on("click", function(event) {
+										// go to the link
+										//window.location = this.href;
+										// just for logging purposes: send link to server
+										var sendLink = $.ajax( {
+										url: "http://u027720.hum.uva.nl:8080/flask/getspeechcontent",
+										data: {link: this.href},
+										//dataType: "json",
+										} );
+										$.when(sendLink).done(function(result) {console.log(result);});
+											
+									});
 							
 							//list.append(listEntry)
 							speechId ++;
@@ -718,7 +740,7 @@ function toggle(d) {
 			split = speechId.split(delimiter),
 			debateId = split.slice(0, end).join(delimiter);
 		//console.log(debateId, speechId);
-		return "http://resolver.politicalmashup.nl/"+debateId+"?view=html&q=\""+entity+"\"#"+speechId;
+		return "http://resolver.politicalmashup.nl/"+debateId+"?view=html&q="+entity+"#"+speechId;
 	}
 
 	function LoadMoreSpeechesForEntity() {
@@ -727,8 +749,9 @@ function toggle(d) {
 	
 	
 	function loadMoreSpeeches(entId, entName) {
-		/*console.log("load more speeches for");
-		console.log(entId);*/
+		console.log("load more speeches for" + entId + " already displayed " + numDisplayedSpeeches[entId]);
+		//console.log(entId);
+		
 		var startFrom = numDisplayedSpeeches[entId];
 		loadSpeechesForEntity(entId, entName, startFrom);
 		
@@ -743,7 +766,7 @@ function toggle(d) {
 		// load the additional entities + their speeches
 		// remove the load more button
 		d3.select("#loadMoreNEs").remove();
-		loadSpeeches(catId, numDisplayedEntities);
+		loadEntities(catId, numDisplayedEntities);
 	}
 	
 	/*
