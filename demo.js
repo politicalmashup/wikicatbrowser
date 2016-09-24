@@ -150,6 +150,8 @@ d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(j
 
 });
 
+var idCounters = {}
+
 function update(source) {
 	console.log("update on "+ source.name);
 	console.log(source);
@@ -166,10 +168,20 @@ function update(source) {
 
   // Update the nodes…
   var node = vis.selectAll("g.node")
-      .data(nodes, function(d) {//TODO will this ever work?
-		  i++;console.log(i);
-		  var newId = d.id + i;
-		  console.log(newId);
+      .data(nodes, function(d) {
+		  //console.log(d);
+		  //console.log(i);
+		  //TODO figure this out
+		  if (!(d.depth in idCounters)) {
+			  idCounters[d.depth] = 0;
+		  }
+		  var newId = d.id;
+		  if (d.parent) {
+			  newId += d.parent.id;
+		  }
+		  //var newId = d.id + d.parent.id ;
+		  console.log(d.id + " " + newId);
+		  
 		  return d.id;//(d.id = ++i); //d.id;
 	  })
 	  //TODO check if this works
@@ -183,7 +195,7 @@ function update(source) {
 		importanceMin = Math.min.apply(Math, nodes.map(function(d){return (d.importance);})),
 		importanceMax = Math.max.apply(Math, nodes.map(function(d){return (d.importance);}));
   //var recencyMin = Math.min(nodes, function(d) {return d.recency});
-  console.log(recencyMin, recencyMax, importanceMin, importanceMax);
+  //console.log(recencyMin, recencyMax, importanceMin, importanceMax);
 
   // Enter any new nodes at the parent's previous position.
   var nodeEnter = node.enter().append("svg:g")
@@ -207,10 +219,11 @@ function update(source) {
 	  //.attr("class", "hyper").on("click", function(d) { toggle(d); update(d); });
 	  //.on("click", function(d) { toggle(d); update(d); });	  	  
 	//.attr("class", "hyper").on("click", function(d) { (d.type == "non-terminal") ? toggle(d); update(d);})
-	//TODO need toggle d AND update d?
 	.attr("class", "hyper").on("click", function (d) { 
 			if (d.type == "non-terminal") {
-				toggle(d); update(d);
+				toggle(d);
+				//console.log("done with toggle, now update");
+				//update(d);
 			}})
 	.attr("d", 
 	// leaf nodes are squares, inner nodes are circles, need to check for d.children and d._children
@@ -260,12 +273,12 @@ function getSize(d) {
   // Transition nodes to their new position.
   var nodeUpdate = node.transition()
       .duration(duration)
-      .attr("transform", function(d) { return "translate(" + d.y + "," + d.x + ")"; });
+      .attr("transform", function(d) { console.log(d.id + " " + d.x +" " + d.y); return "translate(" + d.y + "," + d.x + ")"; });
 
-	// not sure whether these selections of circles still work
-  nodeUpdate.select("circle")
-      .attr("r", 4.5)
-      .style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; }); //#fff is white
+		//TODO not needed
+  //nodeUpdate.select("circle")
+      //.attr("r", 4.5);
+      //.style("fill", function(d) { return d._children ? "lightsteelblue" : "#fff"; }); //#fff is white
 
   nodeUpdate.select("text")
       .style("fill-opacity", 1);
@@ -284,9 +297,6 @@ function getSize(d) {
 
   // Update the links…
   var link = vis.selectAll("path.link")
-	//TODO need this at all?
-	//.attr("style", function(d) {return "stroke-width: 20px"; //pathStrokeWidth(d);
-	//})
       .data(tree.links(nodes), function(d) { 
 	  return d.target.id; });
 
@@ -462,29 +472,38 @@ function redraw() {
 function toggle(d) {
 	console.log("toggle d");
 	console.log(d);
-	// only retrieve children if we haven't already
-	if (!d.children || d._children) {
-	$.when(getChildren(d.name.replace(/ /g, "_"))).done(function(newChildren){
-		console.log("new children");
-		console.log(newChildren);
-		// retrieve children
-			//  assigns the data to a hierarchy using parent-child relationships
-
-		var newnodes = tree.nodes(newChildren).reverse();
-		tree(newnodes);
-		d.children = newnodes[0];
-		update(d);
-		$("#load").hide();
-	});
+	
+	// hide the children
+	if (d.children) {
+	  console.log("children hidden");
+	d._children = d.children;
+	d.children = null;
+	
+	update(d);
 	}
-	//console.log(d.name);
-  if (d.children) {
-    d._children = d.children;
-    d.children = null;
-  } else {
-    d.children = d._children;
-    d._children = null;
-  }
+	// make children visible
+	else if (d._children){
+		  console.log("children displayed");
+		d.children = d._children;
+		d._children = null;
+		
+		update(d);
+	 }
+	// only retrieve children if we haven't already
+	else {
+		$.when(getChildren(d.name.replace(/ /g, "_"))).done(function(newChildren){
+			console.log("new children");
+			console.log(newChildren);
+			// retrieve children
+				//  assigns the data to a hierarchy using parent-child relationships
+
+			var newnodes = tree.nodes(newChildren).reverse();
+			tree(newnodes);
+			d.children = newnodes[0];
+			//console.log("update on children");
+			update(d);
+		});
+	}
 }	
 	/*
 	loads the entities (and their speeches) for a given catId
@@ -784,7 +803,7 @@ function toggle(d) {
 		if (searchText != "") {
 			//collect all target ids to be able to request them in the ajax query
 			var targetIds = [];
-			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.getAttribute("catId")); return this.id;}); //{targetIds.push(d.target.id); return this.id;});
+			d3.select("#treeContainer").select("#svg").selectAll("path.link").attr("id", function(d) {targetIds.push(d.target.id); return this.id;});
 			/*console.log("target ids");
 			console.log(targetIds);*/
 
