@@ -166,8 +166,16 @@ without getting horizontal scroll bar
 	/* todo maybe indent text of links a bit */
 }
 
+.list-group-item {
+	/*padding-left:0!important;*/
+}
+
 .panel-group .list-group .list-group-item:last-child {
 	border-bottom: none;
+}
+
+.panel-no-top-margin {
+	margin-top:0!important;
 }
 
 
@@ -207,4 +215,37 @@ svg {
     position:absolute;    
     left:50%;
     top:50%;
+}
+
+.btn.outline.numspeeches {
+	background: none;
+	padding: 9px 9px 9px 9px;
+	border: 2px solid #0099cc;
+	color: #0099cc;
+	cursor: default;
+	margin: 0px 0px -0px 10px;
+	width: 60px;
+}
+
+.btn.outline.entfreq {
+	background: none;
+	padding: 9px 9px 9px 9px;
+	border: 2px solid #0099cc;
+	color: #0099cc;
+	cursor: default;
+	/*margin-right: 10px;*/
+	/*margin: 0px 0px -0px 10px;*/
+	width: 60px;
+}
+
+.btn.outline.date {
+	background: none;
+	padding: 9px 9px 9px 9px;
+	border: 2px solid #0099cc;
+	color: #0099cc;
+	cursor: default;
+	/*margin: 0px 0px -0px 10px;*/
+	width: 100px;
+	margin-left: 2px;
+	margin-right: 5px;
 }

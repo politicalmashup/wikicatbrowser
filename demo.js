@@ -533,59 +533,70 @@ function toggle(d) {
 				NEs.slice(startFromEnt).forEach(function (n) {
 			//d.NEs.forEach(function(n) {
 					//console.log("Add a NE entry" + n.name);
-					
-					var NE = $('<div />')
-						.attr("id", "NE" + id)
-						.attr("name", "NE") // each name should only occur once
-						.attr("class", "panel panel-default");
-					
-					entSelectorNrs[n.id] = id;					
-
+											var NE = $('<div />')
+							.attr("id", "NE" + id)
+							.attr("name", "NE") // each name should only occur once
+							.attr("class", "panel panel-default panel-no-top-margin")
+							//.attr("numSpeeches", numSpeeches)
+							.attr("catid", n.id)
+							.attr("catname", n.name)
+							.on('shown.bs.collapse', function (e) {
+								console.log(d3.select(this));
+								console.log(d3.select(this).catid);
+								console.log(d3.select(this).attr("catid"));
+								console.log("load speeches for entity" + d3.select(this).catid);
+								loadSpeechesForEntity(d3.select(this).attr("catid"), d3.select(this).attr("catname"));
+							});
+							
 						
-					//content of NE heading - text of NE, onClick opens the list
-					var a = $('<a />')
-					.attr('href', "#"+id)// reference to the item that contains the list
-					.text(n.name)
-					.attr("data-toggle", "collapse")
-					.attr("data-parent", "#accordion")
-					.attr("catId", n.id)
-					.attr("catName", n.name)
-					.on("click", function(event) {
-							console.log(event);
-							var NE = event.currentTarget;
-							loadSpeechesForEntity(NE.getAttribute("catId"), NE.getAttribute("catName"));
-						});;
-					
-					var NE_title = $('<div />')
-						.attr("class", "panel-title")
-						.append(a);
+						var numSpeeches = $('<a />')
+							.attr("class", "btn disabled btn-default btn-sm pull-right outline numspeeches")
+							.attr("id", "numSpeeches"+id);
 						
-					var NE_heading = $('<div />')
-						.attr("class", "panel-heading")
-						.append(a);
-				
-					NE.append(NE_heading);
+						NE.append(numSpeeches);
+						
+						entSelectorNrs[n.id] = id;
+							
+						//content of NE heading - text of NE, onClick opens the list
+						var a = $('<a />')
+						.attr('href', "#"+"collapsible"+id)// reference to the item that contains the list
+						.text(n.name)
+						.attr("data-toggle", "collapse")
+						.attr("data-parent", "#accordion");
+							
+						var NE_heading = $('<div />')
+							.attr("class", "panel-heading")
+							.append(a);
 					
-					// this is the collapsible list
-					var collapsible = $('<div />')
-					//TODO check if ids work
-						.attr("id", id)
-						.attr("class", "panel-collapse collapse");
+						NE.append(NE_heading);
+						
+						// this is the collapsible list
+						var collapsible = $('<div />')
+						//TODO check if ids work
+							.attr("id", "collapsible"+id)
+							.attr("class", "panel-collapse collapse");
+						
+						var listGroup = $('<div />')
+							.attr("class", "list-group");
+						
+						// append this NE to the accordion		
+						accordion.append(NE.append(collapsible.append(listGroup)));
+											
+						//TODO only load speeches if entity is clicked
+						//loadSpeechesForEntity(n.id, n.name);
 					
-					var listGroup = $('<div />')
-						.attr("class", "list-group");
-					
-					// append this NE to the accordion		
-					accordion.append(NE.append(collapsible.append(listGroup)));
-										
-					//TODO only load speeches if entity is clicked
-					//loadSpeechesForEntity(n.id, n.name);
-					
-				// increment collapsible ID
-				id++;
-			
+						// get the number of speeches for this entity
+						//TODO check if this number is cached because load it again if the panel is expanded (for load more speeches button)
+						$.when(getNumSpeeches(n.id)).done(function(numSpeeches) {
+							d3.select("#numSpeeches"+entSelectorNrs[n.id]).text(numSpeeches);
+							d3.select("#numSpeeches"+entSelectorNrs[n.id]).attr("numspeeches", numSpeeches);							
+						});
+						
+						// increment collapsible ID
+						id++;
 				});
-				numDisplayedEntities = id;
+				//TODO change later if only load extra NEs
+				numDisplayedEntities = NEs.length;
 				
 				//TODO determine whether load more button or not
 				$.when(getNumEntities(catId)).done(function(num) {
@@ -662,56 +673,35 @@ function toggle(d) {
 						//n.links.forEach(function (l) {
 							//TODO remove .slice(startFromSpeech)
 						speeches.slice(startFromSpeech).forEach(function (l) {
-							//console.log(l);
+							
 							//console.log("Add a list entry" + l.name);
-							/*
-							var listEntry = $('<div />')
-								.attr("class", "list-group-item")
+							var listGroupItem = listGroup.append("div")
+								.attr("class", "list-group-item nopadding clearfix")
 								.attr("id", "speech" + speechId);
-								
-							var listEntryLink = $('<a />')
-								//TODO give some unique ids- don't need IDs?
-								//.attr("id", l.name)
-								.text(getFixedLengthName(l.title, 40) + " (" + l.frequency + ")")
-								.on('mouseover', function(d){
-									d3.select(this).text(function(d) { return l.title + " (" + l.frequency + ")"; });
-									})
-								.on('mouseout', function(d){
-								  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40) + " (" + l.frequency + ")"; });
-								})
-								.attr('href', buildLink(l.id, entName))
-								.attr("target", "_blank"); // opens speech in new tab
 							
-							listEntry.append(listEntryLink);
+							var infoButtons = listGroupItem.append("span")
+									.attr("class", "pull-left");
+									
+							infoButtons.append("a")
+									.attr("class", "btn disabled btn-default btn-sm outline entfreq")
+									.text(l.frequency);
 							
-							console.log("listGroup");
-							console.log(listGroup);
-							
-							// works
-							listGroup.append("p");
-							console.log("listEntry");
-							console.log(listEntry);
+							//TODO later on move right of text?
+							infoButtons.append("a")
+									.attr("class", "btn disabled btn-default btn-sm outline date")
+									.text(l.date);
 							
 							
-							// does not work
-							listGroup.append($('<div />'));
-							listGroup.append(listEntry);
-							
-							speechId ++;*/
-							
-							//console.log("Add a list entry" + l.name);
-							listGroup.append("div")
-								.attr("class", "list-group-item")
-								.attr("id", "speech" + speechId)
-								.append("a")
+							listGroupItem.append("a")
 									//TODO give some unique ids- don't need IDs?
 									//.attr("id", l.name)
-									.text(getFixedLengthName(l.title, 40) + " (" + l.frequency + ")")
+									.attr("class", "speechName inline")
+									.text(getFixedLengthName(l.title, 40))
 									.on('mouseover', function(d){
-										d3.select(this).text(function(d) { return l.title + " (" + l.frequency + ")"; });
+										d3.select(this).text(function(d) { return l.title; });
 										})
 									.on('mouseout', function(d){
-									  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40) + " (" + l.frequency + ")"; });
+									  d3.select(this).text(function(d) { return getFixedLengthName(l.title, 40); });
 									})
 									.attr('href', buildLink(l.id, entName))
 									.attr("target", "_blank") // opens speech in new tab
@@ -727,15 +717,19 @@ function toggle(d) {
 										$.when(sendLink).done(function(result) {console.log(result);});
 											
 									});
+								
+								//listGroupItem.append(infoButtons);
 							
 							//list.append(listEntry)
 							speechId ++;
 							
 						});
 						// add load more button if necessary
-						$.when(getNumSpeeches(entId)).done(function(num) {
-							console.log("num speeches " + num);
-							if (num > numDisplayedSpeeches[entId]) {
+						console.log(d3.select("#NE"+entSelectorNrs[entId]));
+						var numSpeeches = d3.select("#numSpeeches"+entSelectorNrs[entId]).attr("numspeeches");
+						//$.when(getNumSpeeches(entId)).done(function(num) {
+							console.log("num speeches " + numSpeeches);
+							if (numSpeeches > numDisplayedSpeeches[entId]) {
 								//add load more button
 								listGroup.append("div")
 									.attr("id", "loadMoreSpeeches")
@@ -753,7 +747,7 @@ function toggle(d) {
 								listGroup.append(listEntryLoadMore);*/
 							}
 							$("#load").hide();
-						});						
+						//});						
 					});
 	}
 	
