@@ -24,8 +24,8 @@ $(document).ready(function(){
 	var currentCategory = "",
 		numDisplayedEntities = 0, //stores how many entities are currently stored for the "load more" functionality
 		numDisplayedSpeeches = {}, // for every entity stores the number of loaded speeches and number of max. speeches
-		defaultNumDisplayedEntities = 20, // controll how many entities/ speeches are loaded initially and are loaded by one click on "load more"
-		defaultNumDisplayedSpeeches= 20,
+		defaultNumDisplayedEntities = 25, // controll how many entities/ speeches are loaded initially and are loaded by one click on "load more"
+		defaultNumDisplayedSpeeches= 25,
 		entSelectorNrs = {}; // stores the (number) id for every entity that is currently displayed (because the entity ids sometimes cannot be used as jquery selectors)
 	console.log("Parameters: POV: " + POV);
 	// be able to identify the links via a unique id
@@ -33,6 +33,23 @@ $(document).ready(function(){
 		linkIds = {};
 	
 	
+	/** loading while ajax calls **/
+	var $loader = $("#load"), timer;
+	$loader.hide()
+    $(document).ajaxStart(function()
+    {
+        timer && clearTimeout(timer);
+        timer = setTimeout(function()
+        {
+            $loader.show();
+        },
+        1000);
+    })
+    $(document).ajaxStop(function()
+    {
+        clearTimeout(timer);
+        $loader.hide();
+    });
 	
 	
 	// ***** process user input from search text entry box ****
@@ -120,9 +137,7 @@ var vis = d3.select("#treeContainer").append("svg:svg")
 	zm.translate([m[3],  h/2]);
 
 //load info for the root node
-$("#load").show();
 d3.json("http://u027720.hum.uva.nl:8080/flask/getcatinfo?catid="+POV, function(json) {
-	$("#load").hide();
 	// add the category id to the json
 	json["id"] = POV;
 	root = json;
@@ -194,7 +209,6 @@ function update(source) {
 		recencyMax = Math.max.apply(Math, nodes.map(function(d){return (d.recency);})),
 		importanceMin = Math.min.apply(Math, nodes.map(function(d){return (d.importance);})),
 		importanceMax = Math.max.apply(Math, nodes.map(function(d){return (d.importance);}));
-  //var recencyMin = Math.min(nodes, function(d) {return d.recency});
   //console.log(recencyMin, recencyMax, importanceMin, importanceMax);
 
   // Enter any new nodes at the parent's previous position.
@@ -323,18 +337,6 @@ function getSize(d) {
 	//;});
 	setPathStrokeWidths(searchText);
 	
-
-	/*
-	TODO: get all targets for which we need a score like this:
-	var linkIds = nodes.map(function(d){return (d.id);});
-	console.log("linkIds");
-	console.log(linkIds);
-	console.log("link");
-	console.log(link);
-	link.forEach(function(d) {console.log(d.target.id);});
-	link.forEach(function(d) {setPathStrokeWidth(this, d);});
-	//setPathStrokeWidth(link, d);*/
-	
   // Transition links to their new position.
   link.transition()
       .duration(duration)
@@ -413,7 +415,6 @@ function getSize(d) {
 }
 
 function getChildren( request) {
-				//$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubnodes",
 					data: "catid="+request,
@@ -422,7 +423,6 @@ function getChildren( request) {
 };
 
 function getNEs( request, maxNumber = defaultNumDisplayedEntities) {
-				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubents",
 					data: {catid: request, size: maxNumber},
@@ -431,7 +431,6 @@ function getNEs( request, maxNumber = defaultNumDisplayedEntities) {
 };
 
 function getSpeeches( request, maxNumber=defaultNumDisplayedSpeeches) {
-				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getsubspeech",
 					data: {entid: request, size: maxNumber},
@@ -440,7 +439,6 @@ function getSpeeches( request, maxNumber=defaultNumDisplayedSpeeches) {
 };
 
 function getNumEntities( catId) {
-				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getentnum",
 					data: {catid: catId},
@@ -450,7 +448,6 @@ function getNumEntities( catId) {
 
 
 function getNumSpeeches( entId) {
-				$("#load").show();
 				return $.ajax( {
 					url: "http://u027720.hum.uva.nl:8080/flask/getspeechnum",
 					data: {entid: entId},
@@ -535,17 +532,10 @@ function toggle(d) {
 					//console.log("Add a NE entry" + n.name);
 											var NE = $('<div />')
 							.attr("id", "NE" + id)
-							.attr("name", "NE") // each name should only occur once
+							.attr("name", "NE")
 							.attr("class", "panel panel-default panel-no-top-margin")
-							//.attr("numSpeeches", numSpeeches)
-							.attr("catid", n.id)
-							.attr("catname", n.name)
 							.on('shown.bs.collapse', function (e) {
-								console.log(d3.select(this));
-								console.log(d3.select(this).catid);
-								console.log(d3.select(this).attr("catid"));
-								console.log("load speeches for entity" + d3.select(this).catid);
-								loadSpeechesForEntity(d3.select(this).attr("catid"), d3.select(this).attr("catname"));
+								loadSpeechesForEntity(n.id, n.name);
 							});
 							
 						
@@ -631,7 +621,6 @@ function toggle(d) {
 					loadMoreNEsButton.append(loadMoreNEs_heading);
 					}
 					accordion.append(loadMoreNEsButton);
-					$("#load").hide();
 				});
 				
 			});
@@ -660,10 +649,8 @@ function toggle(d) {
 		
 				// id of first newly added speech is 0 if no speeches were loaded before
 				var speechId = startFromSpeech;
-				//$("#load").show();
 					$.when(getSpeeches(entId, startFromSpeech + defaultNumDisplayedSpeeches)).done(function(speeches){
 						
-						//$("#load").hide();
 						//TODO change if only get a slide then do it like uncommented
 						//numDisplayedSpeeches[entId] = startFromSpeech + speeches.length;
 						numDisplayedSpeeches[entId] = speeches.length;
@@ -737,17 +724,7 @@ function toggle(d) {
 									.attr("style", "cursor: pointer")
 									.attr("class", "list-group-item list-group-item-info list-group-item-action")
 									.on("click", function() { loadMoreSpeeches(entId, entName)});
-								/*
-								var listEntryLoadMore = $('<div/>')
-									.attr("id", "loadMoreSpeeches")
-									.text("Load more speeches")
-									.attr("style", "cursor: pointer")
-									.attr("class", "list-group-item list-group-item-info list-group-item-action")
-									.on("click", function() { loadMoreSpeeches(entId, entName)});
-								listGroup.append(listEntryLoadMore);*/
-							}
-							$("#load").hide();
-						//});						
+							}					
 					});
 	}
 	
@@ -806,9 +783,7 @@ function toggle(d) {
 				data: {query: searchText, catid: targetIds.join("|")},
 				dataType: "json",
 			});
-		//TODO pass list as arguments: http://stackoverflow.com/questions/28855763/how-to-pass-a-list-of-ids-in-a-ajax-request-to-the-server-in-mvc
 		
-			//$("#load").show();
 			$.when(scoresRequest).done(function (scores) {
 				targetIds.forEach(function(id) {
 					console.log("query search score for searchText" + searchText + " catId " + id);
@@ -823,10 +798,8 @@ function toggle(d) {
 					d3.select("#link"+linkIds[id]).attr("style", "stroke: " + "#ddd");
 				}
 				// set the new path thickness
-					//d3.select("#link"+id).attr("style", function(d) {return strokeWidthValue;});
 					d3.select("#link"+linkIds[id]).attr("style", "stroke-width: " + strokeWidthValue + "px");
 				});
-				//$("#load").hide();
 			});
 		
 		}
