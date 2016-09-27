@@ -249,3 +249,7 @@ svg {
 	margin-left: 2px;
 	margin-right: 5px;
 }
+
+.cursorDefault {
+	cursor: default;
+}

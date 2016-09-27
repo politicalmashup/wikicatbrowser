@@ -1,7 +1,25 @@
 var POV="";
 
 $(document).ready(function(){
+$("#table").hide();
 
+	/** loading while ajax calls **/
+	var $loader = $("#load"), timer;
+	$loader.hide()
+    $(document).ajaxStart(function()
+    {
+        timer && clearTimeout(timer);
+        timer = setTimeout(function()
+        {
+            $loader.show();
+        },
+        1000);
+    })
+    $(document).ajaxStop(function()
+    {
+        clearTimeout(timer);
+        $loader.hide();
+    });
 
 $( "#autocomplete" ).autocomplete({
 	source : function( request, response ) {
@@ -69,18 +87,73 @@ $('#openDefaultDemoButton').click(function() {
 	window.location.href = "demo.html?POV=Europese_Unie";
 });
 
-function getCatInfo( request) {
+// search for categories that have score > 0 for this term
+	$( "#search-input" ).submit(function (event){
+		console.log("submit");
+		event.preventDefault();
+		//console.log( $('#search').val());
 				return $.ajax( {
-					url: "http://u027720.hum.uva.nl:8080/flask/getcatinfo",
-					data: "catid="+request,
+					url: "http://u027720.hum.uva.nl:8080/flask/dosearchstart",
+					data: "query="+ $('#search').val(),
 					dataType: "json",
-				} );
-};
+					success: function(data){
+						createTableBody(data.slice(0, 100));
+					}
+				});
+	});
+	
+	/*$( "#search-input" ).change(function (event){
+		//TODO check if this works alright
+		console.log("select action");
+		if ($('#search').val() != "") {
+			$( "#search-input").submit();
+		}
+	});*/
+	
+	// submit search by clicking on search-icon button
+	$( "#submitSearchButton").click( function (){
+		console.log("clicked");
+		$( "#search-input" ).submit();
+	});
+	
+	function createTableBody(searchResults) {
+		// display error modal if no search results were found
+		if (searchResults.length == 0) {
+			$("#modalNoSearchResults").modal('show');
+		}
+		else {
+		console.log("create table body");
+		
+		// remove old entries
+		d3.select("#table").select('tbody').remove();
+		table = d3.select("#table");
+		
+		// create table body
+		var tr = table.append('tbody')
+			.selectAll('tr')
+			.data(searchResults).enter()
+			.append('tr')
+			// open demo on click
+				.on("click", function(result) {
+					POV = result.catid;
+					openDemo();
+				})
+			.style("cursor", "pointer");
 
+		tr.append('td')
+			.html(function(result) { return result.name; });
+		tr.append('td')
+			.html(function(result) { return result.entitynum; })
+			.attr("class", "right-align-class");
+		tr.append('td')
+			.html(function(result) { return result.speechnum; })
+			.attr("class", "right-align-class");
+		
+		$("#table").show();
+		}
+
+	}
 });
-
-
-
 
 
 

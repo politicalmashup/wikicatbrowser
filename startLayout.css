@@ -1,7 +1,7 @@
 /*
 styles for modal
 */
-.modal-header {
+.modal-header-warning {
   color: #8a6d3b;
   background-color: #fcf8e3;
 /*modal headere has sharp borders, make them not overlap with the parent div's borders */
@@ -20,4 +20,13 @@ styles for modal
 
 #autocompleteGroup{
 	padding-top: 20px;
+}
+
+.row-margin{
+  margin-top: 20px;
+  //margin-bottom: 30px
+}
+
+.right-align-class {
+	text-align: right;
 }

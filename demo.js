@@ -530,13 +530,17 @@ function toggle(d) {
 				NEs.slice(startFromEnt).forEach(function (n) {
 			//d.NEs.forEach(function(n) {
 					//console.log("Add a NE entry" + n.name);
-											var NE = $('<div />')
+						var NE = $('<div />')
 							.attr("id", "NE" + id)
 							.attr("name", "NE")
 							.attr("class", "panel panel-default panel-no-top-margin")
 							.on('shown.bs.collapse', function (e) {
 								loadSpeechesForEntity(n.id, n.name);
-							});
+							})
+							// toggle the panel
+							.attr("data-toggle", "collapse")
+							.attr("data-target", "#"+"collapsible"+id)
+							.attr("style", "cursor: pointer");
 							
 						
 						var numSpeeches = $('<a />')
@@ -549,10 +553,12 @@ function toggle(d) {
 							
 						//content of NE heading - text of NE, onClick opens the list
 						var a = $('<a />')
-						.attr('href', "#"+"collapsible"+id)// reference to the item that contains the list
 						.text(n.name)
-						.attr("data-toggle", "collapse")
-						.attr("data-parent", "#accordion");
+						//use following three lines if want to toggle only on click on link
+						//.attr('href', "#"+"collapsible"+id)// reference to the item that contains the list
+						//.attr("data-toggle", "collapse")
+						//.attr("data-parent", "#accordion")
+						;
 							
 						var NE_heading = $('<div />')
 							.attr("class", "panel-heading")

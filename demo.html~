@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ExPoSe</title>
+
+<!-- javascript-->
+<!-- load the d3.js library -->	
+<script src="http://d3js.org/d3.v3.js"></script>
+
+<!-- jQuery library -->
+<script src="//ajax.googleapis.com/ajax/libs/jquery/1/jquery.min.js"></script>
+<script src="//ajax.googleapis.com/ajax/libs/jqueryui/1/jquery-ui.min.js"></script>
+
+<!-- bootstrap js -->
+<script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/js/bootstrap.min.js"></script>
+
+<!-- own code for loading the info from json file-->
+<script type="text/javascript" src="demo.js"></script>
+
+
+<!-- CSS -->
+<!-- Bootstrap core CSS -->
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.6/css/bootstrap-theme.min.css">
+
+<!-- style info, UI elements-->
+<link rel="stylesheet" href="//code.jquery.com/ui/1.11.4/themes/smoothness/jquery-ui.css">
+
+<!-- sidebar style-->
+<link href="//netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css" rel="stylesheet">
+
+<!-- custom style -->
+<link rel="stylesheet" href="demo_layout.css" type="text/css" />
+
+<!-- Custom styles for shared elements in all pages (footer, about) -->
+<link href="sharedLayout.css" rel="stylesheet">
+</head>
+
+<body>
+<div id="load"><i class="fa fa-spinner fa-spin fa-3x"></i></div>
+
+<nav class="navbar navbar-inverse navbar-fixed-top" role="navigation">
+  <div class="container">
+    <!-- Brand and toggle get grouped for better mobile display -->
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+        <span class="sr-only">Toggle navigation</span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="#">ExPoSe</a>
+    </div>
+
+    <!-- Collect the nav links, forms, and other content for toggling -->
+    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+	  <p class="nav navbar-text">Enter custom search term: </p> 
+			<form class="navbar-form navbar-left" role="search">
+                <div class="input-group">
+                    <input id="searchBox" type="text" class="form-control" placeholder="World peace" />
+                    <span class="input-group-btn">
+                        <button class="btn btn-info" type="submit">
+                            <i class="glyphicon glyphicon-search"></i>
+                        </button>
+                    </span>
+                </div>
+			</form>	  
+	  
+      
+	  <ul class="nav navbar-nav navbar-right">
+        <li><a href="help.html" target="_blank">Help</a></li>
+        <li class="dropdown">
+          <a href="#" class="dropdown-toggle" data-toggle="dropdown">About <b class="caret"></b></a>
+          <div class="dropdown-menu">
+		  <h4>Project partners</h4>
+		  <ul style="list-style-type:none; padding-left:0">
+			<li > Mostafa Dehghani<li/>
+			<li class="divider"></li>
+			<li > Glorianna Jagfeld<li/>
+			<li > Mathijs Mul<li/>
+			<li > Esteban Landerreche<li/>
+			<li > Alex Olieman<li/>
+			<li > Hosein Azarbonyad<li/>
+			<li > Jaap Kamps<li/>
+			<li > Maarten Marx<li/>
+		  </ul>
+          <h4>Contact</h4> ourmailaddress@uva.nl  
+          </div>
+        </li>
+      </ul>
+    </div><!-- /.navbar-collapse -->
+  </div><!-- /.container-fluid -->
+</nav>
+
+	<div class="container-fluid">
+	<div class="row no-gutter" id="rowNoGutter">
+	<div class="col-xs-9 col-md-9">
+		<div id="treeContainer">
+		</div>
+	</div>
+	
+	<div class="col-xs-3 col-md-3 sidebar">
+    <div class="mini-submenu pull-right">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+    </div>
+
+         <div class="panel panel-primary" id="sidePanel">
+                <div class="panel-heading" id="panelHeading">
+                    Terms in Parliament Speeches 
+		<span  class="pull-right-md" id="slide-submenu">
+                <i class="fa fa-times"></i>
+		</span>
+                </div>
+			<div class="panel-group" id="ResultsAccordion">
+				
+	</div>
+    </div>
+  </div><!-- end of col-3 sidebar-->
+  
+	</div>
+	</div>	  
+
+	  <footer>
+	  <hr>
+		<div class="container">
+        <p>&copy; 2016 ExPoSe <span style="float:right"> ourmailaddress@uva.nl </span></p> 
+		</div>
+      </footer>
+  </body>
+</html>
