@@ -97,7 +97,7 @@ $('#openDefaultDemoButton').click(function() {
 					data: "query="+ $('#search').val(),
 					dataType: "json",
 					success: function(data){
-						createTableBody(data.slice(0, 100));
+						createTableBody(data);
 					}
 				});
 	});
@@ -144,10 +144,10 @@ $('#openDefaultDemoButton').click(function() {
 			.html(function(result) { return result.name; });
 		tr.append('td')
 			.html(function(result) { return result.entitynum; })
-			.attr("class", "right-align-class");
+			.attr("class", "center-align-class");
 		tr.append('td')
 			.html(function(result) { return result.speechnum; })
-			.attr("class", "right-align-class");
+			.attr("class", "center-align-class");
 		
 		$("#table").show();
 		}
